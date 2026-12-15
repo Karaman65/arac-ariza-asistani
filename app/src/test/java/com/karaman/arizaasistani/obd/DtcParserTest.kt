@@ -1,4 +1,4 @@
-package com.karaman.obdprototip.obd
+package com.karaman.arizaasistani.obd
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

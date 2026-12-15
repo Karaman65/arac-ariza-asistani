@@ -1,4 +1,4 @@
-package com.karaman.obdprototip.obd.transport
+package com.karaman.arizaasistani.obd.transport
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice

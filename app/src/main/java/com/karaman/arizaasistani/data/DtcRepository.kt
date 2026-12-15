@@ -1,4 +1,4 @@
-package com.karaman.obdprototip.data
+package com.karaman.arizaasistani.data
 
 import org.json.JSONArray
 

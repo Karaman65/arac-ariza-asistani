@@ -1,63 +1,50 @@
-# OBD Prototip: Faz 1 deneme uygulaması
+# Araç Arıza Asistanı
 
-Bu uygulama ELM327 adaptörüne bağlanıp aracın **kayıtlı (mod 03)** ve **bekleyen (mod 07)**
-arıza kodlarını okuyor, her kodun Türkçe açıklamasını ve 3D modelde hangi parçaya denk
-geldiğini gösteriyor. Adaptör gelmeden önce bilgisayardaki **emülatörle** test edilebilir.
+3D/AR destekli araç anatomisi ve arıza teşhis asistanı (bitirme projesi). Uygulama ELM327 adaptörüne
+bağlanıp aracın **kayıtlı (mod 03)** ve **bekleyen (mod 07)** arıza kodlarını okuyor, her kodun Türkçe
+açıklamasını ve 3D modelde hangi parçaya denk geldiğini gösteriyor. Adaptör gelmeden önce bilgisayardaki
+**emülatörle** test edilebilir.
 
 > Uygulama yalnızca **okuma** yapar. Arıza kodu silme (mod 04) bilinçli olarak yok.
 > Testleri araç park hâlindeyken, kontak açıkken yap. Araç sürülürken kullanma.
 
 ---
 
-## 1. Android Studio projesini oluştur
+## 1. Projeyi Android Studio'da aç
 
-1. **New Project → Empty Activity** (Compose) seç.
-2. Ayarlar:
-   - Name: `ObdPrototip`
-   - Package name: `com.karaman.obdprototip`
-   - Minimum SDK: API 24
-   - Build configuration language: Kotlin DSL
-3. Proje açılınca bu klasördeki dosyaları aynı yollara kopyala:
+Bu repo eksiksiz bir Android Studio projesidir (Gradle 9.3.1, AGP 9.1.1, Kotlin 2.2.10, Compose, minSdk 24).
+
+- **İlk kez:** Android Studio → **File → New → Project from Version Control** → URL:
+  `https://github.com/Karaman65/arac-ariza-asistani` → **Clone**.
+- **Klasör zaten bilgisayardaysa:** **File → Open** ile klasörü seç.
+
+Açılınca Gradle senkronu kendiliğinden başlar (ilk seferde birkaç dakika sürebilir). `local.properties`
+dosyasını Android Studio kendisi oluşturur, repoya eklenmez.
+
+Paket adı `com.karaman.arizaasistani`. Kod yapısı:
 
 ```
-app/src/main/java/com/karaman/obdprototip/
-├── MainActivity.kt                 ← şablondakinin yerine geçer
-├── ObdSession.kt
-├── data/DtcRepository.kt
+app/src/main/java/com/karaman/arizaasistani/
+├── MainActivity.kt                 Compose arayüzü
+├── ObdSession.kt                   bağlantı durumu, okuma, log
+├── data/DtcRepository.kt           assets/dtc_tr.json okuyucu
 └── obd/
-    ├── DtcParser.kt
-    ├── Elm327Client.kt
-    └── transport/
-        ├── ObdTransport.kt
-        ├── TcpTransport.kt
-        └── BluetoothTransport.kt
-app/src/main/assets/dtc_tr.json      ← assets klasörü yoksa oluştur
-app/src/test/java/com/karaman/obdprototip/obd/DtcParserTest.kt
+    ├── DtcParser.kt                SAE J2012 arıza kodu çözümleme
+    ├── Elm327Client.kt             ELM327 AT komutları, mod 03/07
+    └── transport/                  TCP (emülatör) ve Bluetooth (SPP) bağlantısı
+app/src/main/assets/dtc_tr.json     Türkçe arıza kodu bilgi tabanı
+app/src/test/java/com/karaman/arizaasistani/obd/DtcParserTest.kt
 ```
 
-Şablondaki `ui/theme` klasörü kullanılmıyor, silebilir ya da bırakabilirsin.
-Ek kütüphane gerekmiyor, şablonun getirdikleri yetiyor.
+## 2. Telefona yükle
 
-## 2. AndroidManifest.xml'e ekle
-
-`<manifest>` etiketinin içine, `<application>`'dan önce:
-
-```xml
-<uses-permission android:name="android.permission.INTERNET" />
-<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
-<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
-<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-```
-
-`<activity android:name=".MainActivity" ...>` etiketine şunu ekle (ekran dönünce bağlantı kopmasın):
-
-```xml
-android:screenOrientation="portrait"
-```
+Telefonda **Geliştirici seçenekleri → USB hata ayıklama**yı aç (Xiaomi'de ayrıca **USB ile yükle**).
+Telefonu USB ile bağla, Android Studio'da üstteki cihaz listesinden telefonu seç ve **Run ▶**'a bas.
+Bluetooth izni ilk bağlantıda sorulur.
 
 ## 3. Birim testlerini çalıştır
 
-`DtcParserTest.kt` dosyasına sağ tıkla → **Run 'DtcParserTest'**. 14 testin hepsi geçmeli.
+`DtcParserTest.kt` dosyasına sağ tıkla → **Run 'DtcParserTest'** (ya da terminalde `gradlew test`). 14 testin hepsi geçmeli.
 Bu testler gerçek araç cevap biçimlerini ve emülatörün biçimini birlikte kontrol ediyor.
 
 ## 4. Emülatörle dene (adaptör ve araç gerekmez)

@@ -13,3 +13,14 @@ __pycache__/
 # İşletim sistemi
 .DS_Store
 Thumbs.db
+
+# Android Studio varsayılanları
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+/build
+/captures
+.kotlin/

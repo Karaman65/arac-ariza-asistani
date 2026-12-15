@@ -1,6 +1,6 @@
-package com.karaman.obdprototip.obd
+package com.karaman.arizaasistani.obd
 
-import com.karaman.obdprototip.obd.transport.ObdTransport
+import com.karaman.arizaasistani.obd.transport.ObdTransport
 
 class ObdException(message: String) : Exception(message)
 

@@ -1,4 +1,4 @@
-package com.karaman.obdprototip.obd
+package com.karaman.arizaasistani.obd
 
 /**
  * ELM327'den gelen mod 03 (kayıtlı arıza kodları) ve mod 07 (bekleyen arıza kodları)

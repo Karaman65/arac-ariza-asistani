@@ -1,4 +1,4 @@
-package com.karaman.obdprototip
+package com.karaman.arizaasistani
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -51,11 +51,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import com.karaman.obdprototip.data.DtcInfo
-import com.karaman.obdprototip.data.DtcRepository
-import com.karaman.obdprototip.data.Urgency
-import com.karaman.obdprototip.obd.transport.BluetoothTransport
-import com.karaman.obdprototip.obd.transport.TcpTransport
+import com.karaman.arizaasistani.data.DtcInfo
+import com.karaman.arizaasistani.data.DtcRepository
+import com.karaman.arizaasistani.data.Urgency
+import com.karaman.arizaasistani.obd.transport.BluetoothTransport
+import com.karaman.arizaasistani.obd.transport.TcpTransport
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {

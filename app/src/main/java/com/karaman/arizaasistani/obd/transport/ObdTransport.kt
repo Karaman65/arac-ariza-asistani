@@ -1,4 +1,4 @@
-package com.karaman.obdprototip.obd.transport
+package com.karaman.arizaasistani.obd.transport
 
 import java.io.Closeable
 import java.io.InputStream

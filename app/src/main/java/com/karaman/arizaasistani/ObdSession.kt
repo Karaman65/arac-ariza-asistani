@@ -1,4 +1,4 @@
-package com.karaman.obdprototip
+package com.karaman.arizaasistani
 
 import android.os.Handler
 import android.os.Looper
@@ -6,10 +6,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.karaman.obdprototip.data.DtcInfo
-import com.karaman.obdprototip.data.DtcRepository
-import com.karaman.obdprototip.obd.Elm327Client
-import com.karaman.obdprototip.obd.transport.ObdTransport
+import com.karaman.arizaasistani.data.DtcInfo
+import com.karaman.arizaasistani.data.DtcRepository
+import com.karaman.arizaasistani.obd.Elm327Client
+import com.karaman.arizaasistani.obd.transport.ObdTransport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

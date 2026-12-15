@@ -21,9 +21,10 @@ Kullanıcıyla **Türkçe ve samimi** konuş.
 - `dtc_tr.json` içindeki açıklamalar SAE J2012 genel tanımlarına dayanır; `dogrulandi: false` olanlar bir oto ustasına doğrulatılacak. Uydurma neden/aciliyet yazma.
 - 3D model markasız/jenerik ve lisansı belgelenmiş olmalı (lisanslı kaynak ya da Blender'da sade model).
 
-## Repo yapısı (şu anki prototip)
+## Repo yapısı
+Eksiksiz Android Studio projesi: Gradle 9.3.1, AGP 9.1.1 (yerleşik Kotlin), Kotlin Compose eklentisi 2.2.10, Compose BOM 2026.02.01, compileSdk 36.1, minSdk 24, Java 11. Sürümler kullanıcının çalışan MedMinder projesiyle aynı tutuldu; değiştirirken buna dikkat et.
 ```
-app/src/main/java/com/karaman/obdprototip/
+app/src/main/java/com/karaman/arizaasistani/
   MainActivity.kt          Compose arayüzü (Emülatör/Bluetooth seçimi, Bağlan / Kodları oku / Kes)
   ObdSession.kt            bağlantı durumu, okuma, log (Dispatchers.IO)
   obd/Elm327Client.kt      AT init (ATZ, ATE0, ATL0, ATH0, ATSP0, 0100, ATDPN), mod 03/07, ATRV
@@ -32,18 +33,17 @@ app/src/main/java/com/karaman/obdprototip/
   data/DtcRepository.kt    assets/dtc_tr.json okuyucu (org.json)
 app/src/main/assets/dtc_tr.json   10 kod (P0101, P0113, P0128, P0133, P0171, P0300, P0301, P0420, P0500, P0562)
 app/src/test/.../DtcParserTest.kt 14 JUnit testi (hepsi geçiyor)
+app/src/main/AndroidManifest.xml  INTERNET; BLUETOOTH/BLUETOOTH_ADMIN (maxSdk 30); BLUETOOTH_CONNECT; dikey ekran
 emulator/emulator_baslat.py       ELM327-emulator'ü istenen kodlarla başlatır (pip install ELM327-emulator)
 test_kaydi.csv                    test kayıtları
 ```
-Repoda henüz Gradle dosyaları yok; bunlar Android Studio'nun oluşturduğu projeden gelecek.
+Proje kullanıcının bilgisayarında `C:\Users\acer\AndroidStudioProjects\arac-ariza-asistani` konumunda açılır.
 
-## Sıradaki iş (ilk oturum)
-1. Kullanıcı Android Studio'da **Empty Activity (Compose)** projesi oluşturur: ad `AracArizaAsistani`, paket `com.karaman.arizaasistani`, minSdk 24, Kotlin DSL.
-2. Bu projeyi bu repoyla birleştir: Android Studio'nun ürettiği Gradle dosyaları (wrapper, `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`) korunur, prototip kodu `com.karaman.arizaasistani` paketine taşınır, eski `obdprototip` klasörü kaldırılır. Git geçmişi korunmalı (repo: https://github.com/Karaman65/arac-ariza-asistani, dal `main`).
-3. Manifest izinleri: `INTERNET`; `BLUETOOTH` ve `BLUETOOTH_ADMIN` (`android:maxSdkVersion="30"`); `BLUETOOTH_CONNECT`. Ekran yönü dikey.
-4. `./gradlew test` ile 14 testi çalıştır, sonra derleyip telefona yükle (Xiaomi Redmi Note 10S, USB hata ayıklama).
-5. Araçsız test: bilgisayarda `python emulator/emulator_baslat.py` çalıştır (varsayılan port 35000). Telefon aynı Wi-Fi'da olmalı; uygulamada Emülatör seçilip bilgisayarın yerel IP'si ve port girilir. Windows güvenlik duvarı portu engelleyebilir.
-6. Adaptör (Vgate iCar Pro V2.1, BT 3.0, eşleşme adı V-LINK, PIN 1234) gelince ödünç bir araçta ilk gerçek test yapılır ve `test_kaydi.csv`'ye işlenir.
+## Sıradaki iş
+1. Projeyi telefonda çalıştır (Xiaomi Redmi Note 10S, USB hata ayıklama) ve `gradlew test` ile 14 testi doğrula.
+2. Araçsız test: bilgisayarda `python emulator/emulator_baslat.py` çalıştır (varsayılan port 35000). Telefon aynı Wi-Fi'da olmalı; uygulamada Emülatör seçilip bilgisayarın yerel IP'si ve port girilir. Windows güvenlik duvarı portu engelleyebilir.
+3. Adaptör (Vgate iCar Pro V2.1, BT 3.0, eşleşme adı V-LINK, PIN 1234) gelince ödünç bir araçta ilk gerçek test yapılır ve `test_kaydi.csv`'ye işlenir.
+4. Bilgi tabanını 30, sonra 50 koda çıkar; arayüzü prototipten ürüne taşı (ekranlar: bağlantı, kod listesi, kod ayrıntısı).
 
 ## Sonraki aşamalar (raporlardaki plan)
 - Bilgi tabanını 30, sonra 50 koda çıkarmak; doğrulananları işaretlemek.
