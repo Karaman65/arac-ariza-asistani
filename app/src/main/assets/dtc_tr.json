@@ -1,0 +1,102 @@
+[
+  {
+    "kod": "P0101",
+    "baslik": "Hava akış (MAF) sensörü devresi aralık/performans sorunu",
+    "sistem": "Hava emiş sistemi",
+    "parcaId": "maf_sensoru",
+    "aciklama": "Motora giren hava miktarını ölçen sensörün değerleri beklenen aralıkta değil. Motor yakıt miktarını bu ölçüme göre ayarladığı için performans ve yakıt tüketimi etkilenebilir.",
+    "olasiNedenler": ["Kirli veya arızalı MAF sensörü", "Emme hattında hava kaçağı", "Tıkalı hava filtresi"],
+    "aciliyet": "orta",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0113",
+    "baslik": "Emme havası sıcaklık sensörü devresi yüksek giriş",
+    "sistem": "Hava emiş sistemi",
+    "parcaId": "emme_havasi_sicaklik_sensoru",
+    "aciklama": "Motora giren havanın sıcaklığını ölçen sensörden beklenenden yüksek bir sinyal geliyor. Bu genellikle sensörün veya kablosunun bağlantı sorunudur.",
+    "olasiNedenler": ["Sensör arızası", "Soket gevşekliği veya kablo kopukluğu"],
+    "aciliyet": "dusuk",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0128",
+    "baslik": "Soğutma suyu sıcaklığı termostat çalışma sıcaklığının altında",
+    "sistem": "Soğutma sistemi",
+    "parcaId": "termostat",
+    "aciklama": "Motor, normal çalışma sıcaklığına beklenen sürede ulaşamıyor. Termostat açık kalmış olabilir. Motor soğuk çalıştığında yakıt tüketimi ve aşınma artar.",
+    "olasiNedenler": ["Açık kalmış termostat", "Soğutma suyu sıcaklık sensörü arızası", "Düşük soğutma suyu seviyesi"],
+    "aciliyet": "orta",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0133",
+    "baslik": "Oksijen sensörü devresi yavaş tepki (Sıra 1, Sensör 1)",
+    "sistem": "Egzoz ve emisyon",
+    "parcaId": "oksijen_sensoru_on",
+    "aciklama": "Katalizörden önceki oksijen (lambda) sensörü, egzozdaki oksijen değişimine yeterince hızlı tepki vermiyor. Motor yakıt-hava karışımını doğru ayarlayamayabilir.",
+    "olasiNedenler": ["Yaşlanmış veya kirlenmiş oksijen sensörü", "Sensör önünde egzoz kaçağı", "Kablo veya soket sorunu"],
+    "aciliyet": "orta",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0171",
+    "baslik": "Sistem çok fakir karışım (Sıra 1)",
+    "sistem": "Yakıt ve hava karışımı",
+    "parcaId": "emme_manifoldu",
+    "aciklama": "Motora giden karışımda yakıta göre fazla hava var. Motor bunu dengelemeye çalışıyor ama sınıra ulaşmış durumda.",
+    "olasiNedenler": ["Vakum (hava) kaçağı", "Kirli MAF sensörü", "Düşük yakıt basıncı veya zayıf yakıt pompası", "Tıkalı enjektör"],
+    "aciliyet": "orta",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0300",
+    "baslik": "Rastgele veya çoklu silindir ateşleme hatası (tekleme)",
+    "sistem": "Ateşleme sistemi",
+    "parcaId": "atesleme_bobini",
+    "aciklama": "Bir veya birden fazla silindirde yakıt düzgün yanmıyor. Uzun süre böyle kullanmak katalizöre zarar verebilir. Motor arıza lambası yanıp sönüyorsa aracı zorlamayın.",
+    "olasiNedenler": ["Yıpranmış bujiler", "Arızalı ateşleme bobini", "Yakıt sistemi sorunu", "Vakum kaçağı"],
+    "aciliyet": "yuksek",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0301",
+    "baslik": "1. silindirde ateşleme hatası (tekleme)",
+    "sistem": "Ateşleme sistemi",
+    "parcaId": "buji_1",
+    "aciklama": "1. silindirde yakıt düzgün yanmıyor. Sorun çoğunlukla bu silindirin bujisi, bobini veya enjektöründedir.",
+    "olasiNedenler": ["1. silindirin bujisi", "1. silindirin ateşleme bobini", "1. silindirin enjektörü", "Düşük kompresyon"],
+    "aciliyet": "yuksek",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0420",
+    "baslik": "Katalitik konvertör verimliliği eşik değerin altında (Sıra 1)",
+    "sistem": "Egzoz ve emisyon",
+    "parcaId": "katalizor",
+    "aciklama": "Katalizör egzoz gazlarını yeterince temizlemiyor. Motor kontrol ünitesi bunu katalizörden önceki ve sonraki oksijen sensörlerini karşılaştırarak anlar.",
+    "olasiNedenler": ["Yıpranmış katalizör", "Arızalı arka oksijen sensörü", "Egzoz kaçağı"],
+    "aciliyet": "orta",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0500",
+    "baslik": "Araç hız sensörü arızası",
+    "sistem": "Aktarma organları",
+    "parcaId": "hiz_sensoru",
+    "aciklama": "Motor kontrol ünitesi araç hızı bilgisini alamıyor ya da hatalı alıyor. Kilometre saati ve vites geçişleri etkilenebilir.",
+    "olasiNedenler": ["Hız sensörü arızası", "Kablo veya soket sorunu"],
+    "aciliyet": "orta",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0562",
+    "baslik": "Sistem voltajı düşük",
+    "sistem": "Şarj sistemi",
+    "parcaId": "aku",
+    "aciklama": "Aracın elektrik sistemindeki voltaj normalin altında. Akü zayıflamış olabilir ya da şarj sistemi aküyü yeterince doldurmuyor olabilir.",
+    "olasiNedenler": ["Zayıf akü", "Alternatör (şarj dinamosu) arızası", "Gevşek veya oksitlenmiş akü kutup başı"],
+    "aciliyet": "orta",
+    "dogrulandi": false
+  }
+]
