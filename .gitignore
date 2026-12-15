@@ -1,0 +1,15 @@
+# Android Studio / Gradle
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+# Python
+__pycache__/
+*.pyc
+# İşletim sistemi
+.DS_Store
+Thumbs.db
