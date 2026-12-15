@@ -1,0 +1,5 @@
+Tarih,Ortam (Emülatör/Araç),Test edilen,Araç marka-model-yıl,Adaptör,Protokol,Beklenen kodlar,Okunan kodlar,Sonuç (Geçti/Kaldı),Not
+2026-12-15,Emülatör,Çekirdek kod (bilgisayarda JVM),-,ELM327-emulator v4.0.0,6 (CAN 11 bit 500k),P0133;P0420;P0300;P0562;P0171 / bekleyen P0128,P0133;P0420;P0300;P0562;P0171 / bekleyen P0128,Geçti,Çok çerçeveli cevap
+2026-12-15,Emülatör,Çekirdek kod (bilgisayarda JVM),-,ELM327-emulator v4.0.0,6 (CAN 11 bit 500k),P0133;P0420,P0133;P0420,Geçti,Tek çerçeveli cevap
+2026-12-15,Emülatör,Çekirdek kod (bilgisayarda JVM),-,ELM327-emulator v4.0.0,6 (CAN 11 bit 500k),U0100,U0100,Geçti,P dışı kod
+2026-12-15,Emülatör,Çekirdek kod (bilgisayarda JVM),-,ELM327-emulator v4.0.0,6 (CAN 11 bit 500k),(yok),(yok),Geçti,Kodsuz durum
