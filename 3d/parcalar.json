@@ -205,6 +205,84 @@
       "ad": "Yakıt deposu",
       "sistem": "yakit_sistemi",
       "yakit": "ortak"
+    },
+    {
+      "parcaId": "enjektor_1",
+      "ad": "Enjektör (1. silindir)",
+      "sistem": "yakit_sistemi",
+      "yakit": "benzin"
+    },
+    {
+      "parcaId": "enjektor_2",
+      "ad": "Enjektör (2. silindir)",
+      "sistem": "yakit_sistemi",
+      "yakit": "benzin"
+    },
+    {
+      "parcaId": "enjektor_3",
+      "ad": "Enjektör (3. silindir)",
+      "sistem": "yakit_sistemi",
+      "yakit": "benzin"
+    },
+    {
+      "parcaId": "enjektor_4",
+      "ad": "Enjektör (4. silindir)",
+      "sistem": "yakit_sistemi",
+      "yakit": "benzin"
+    },
+    {
+      "parcaId": "yakit_enjektorleri",
+      "ad": "Yakıt enjektörleri",
+      "sistem": "yakit_sistemi",
+      "yakit": "benzin"
+    },
+    {
+      "parcaId": "map_sensoru",
+      "ad": "Emme manifoldu basınç sensörü (MAP)",
+      "sistem": "emme",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "sogutma_suyu_sicaklik_sensoru",
+      "ad": "Soğutma suyu sıcaklık sensörü",
+      "sistem": "sogutma",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "vuruntu_sensoru",
+      "ad": "Vuruntu sensörü",
+      "sistem": "motor",
+      "yakit": "benzin"
+    },
+    {
+      "parcaId": "krank_konum_sensoru",
+      "ad": "Krank mili konum sensörü",
+      "sistem": "motor",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "eksantrik_konum_sensoru",
+      "ad": "Eksantrik mili konum sensörü",
+      "sistem": "motor",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "egr_valfi",
+      "ad": "EGR valfi",
+      "sistem": "egzoz",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "egr_borusu.001",
+      "ad": "EGR borusu",
+      "sistem": "egzoz",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "evap_kanisteri",
+      "ad": "Yakıt buharı (EVAP) kanisteri",
+      "sistem": "yakit_sistemi",
+      "yakit": "benzin"
     }
   ]
 }

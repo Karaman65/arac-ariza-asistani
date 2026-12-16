@@ -518,6 +518,70 @@ parca(aku, "Akü", "elektrik", patlatma=(-0.05, -0.30, 0.30), ust=SISTEM["elektr
 depo = kutu("yakit_deposu", (0.48, 0.62, 0.15), (-0.95, -0.15, 0.135), M["yakit"], pah=0.04)
 parca(depo, "Yakıt deposu", "yakit_sistemi", patlatma=(0, 0, -0.20), ust=SISTEM["yakit_sistemi"])
 
+# ---------------------------------------------------------------------------
+# YAKIT ENJEKSİYONU (porttan enjeksiyon: her emme kanalında bir enjektör)
+# ---------------------------------------------------------------------------
+enjektorler = []
+for i, y in enumerate(SIL_Y, start=1):
+    g = silindir(f"enjektor_{i}_govde", 0.011, 0.055, (1.025, y, 0.655), "Z", M["atesleme"], 20)
+    g.rotation_euler = (0, math.radians(-35), 0)
+    s_ = kutu(f"enjektor_{i}_soket", (0.022, 0.02, 0.018), (1.006, y, 0.688), M["kapak"], pah=0.003)
+    enj = grup(f"enjektor_{i}", [g, s_])
+    parca(enj, f"Enjektör ({i}. silindir)", "yakit_sistemi", "benzin", patlatma=(-0.10, 0, 0.30))
+    enjektorler.append(enj)
+yakit_rayi = silindir("yakit_rayi", 0.011, 0.54, (0.998, ME_Y, 0.708), "Y", M["motor"], 20)
+yakit_enjektorleri = grup("yakit_enjektorleri", enjektorler + [yakit_rayi])
+parca(yakit_enjektorleri, "Yakıt enjektörleri", "yakit_sistemi", "benzin", patlatma=(-0.12, 0, 0.32),
+      ust=SISTEM["yakit_sistemi"])
+
+# ---------------------------------------------------------------------------
+# EK SENSÖRLER
+# ---------------------------------------------------------------------------
+map_g = kutu("map_sensoru_govde", (0.045, 0.035, 0.025), (0.92, ME_Y - 0.28, 0.826), M["sensor"], pah=0.004)
+map_s = kutu("map_sensoru_soket", (0.022, 0.02, 0.016), (0.92, ME_Y - 0.28, 0.846), M["atesleme"])
+map_sensoru = grup("map_sensoru", [map_g, map_s])
+parca(map_sensoru, "Emme manifoldu basınç sensörü (MAP)", "emme", patlatma=(-0.30, 0, 0.42), ust=SISTEM["emme"])
+
+ssc_g = silindir("sogutma_suyu_sicaklik_sensoru_govde", 0.009, 0.04, (MX + 0.06, ME_Y - 0.32, 0.64), "Z", M["sensor"], 16)
+ssc_s = kutu("sogutma_suyu_sicaklik_sensoru_soket", (0.022, 0.018, 0.016), (MX + 0.06, ME_Y - 0.32, 0.668), M["atesleme"])
+ssc = grup("sogutma_suyu_sicaklik_sensoru", [ssc_g, ssc_s])
+parca(ssc, "Soğutma suyu sıcaklık sensörü", "sogutma", patlatma=(0.05, -0.30, 0.32), ust=SISTEM["sogutma"])
+
+vur_g = silindir("vuruntu_sensoru_govde", 0.02, 0.02, (MX - 0.16, ME_Y + 0.07, 0.42), "X", M["sensor"], 24)
+vur_s = kutu("vuruntu_sensoru_soket", (0.02, 0.02, 0.018), (MX - 0.175, ME_Y + 0.07, 0.445), M["atesleme"])
+vuruntu = grup("vuruntu_sensoru", [vur_g, vur_s])
+parca(vuruntu, "Vuruntu sensörü", "motor", "benzin", patlatma=(-0.22, 0, 0), ust=SISTEM["motor"])
+
+ckp_g = silindir("krank_konum_sensoru_govde", 0.012, 0.04, (MX + 0.17, ME_Y - 0.22, 0.30), "X", M["sensor"], 20)
+ckp_s = kutu("krank_konum_sensoru_soket", (0.02, 0.022, 0.018), (MX + 0.195, ME_Y - 0.22, 0.30), M["atesleme"])
+krank = grup("krank_konum_sensoru", [ckp_g, ckp_s])
+parca(krank, "Krank mili konum sensörü", "motor", patlatma=(0.25, -0.10, -0.05), ust=SISTEM["motor"])
+
+cmp_g = silindir("eksantrik_konum_sensoru_govde", 0.011, 0.035, (MX - 0.13, ME_Y - 0.25, 0.6875), "Z", M["sensor"], 20)
+cmp_s = kutu("eksantrik_konum_sensoru_soket", (0.02, 0.022, 0.016), (MX - 0.13, ME_Y - 0.25, 0.713), M["atesleme"])
+eksantrik = grup("eksantrik_konum_sensoru", [cmp_g, cmp_s])
+parca(eksantrik, "Eksantrik mili konum sensörü", "motor", patlatma=(-0.15, -0.18, 0.30), ust=SISTEM["motor"])
+
+# ---------------------------------------------------------------------------
+# EGR (egzozdan emmeye geri dönüş) ve EVAP (yakıt buharı)
+# ---------------------------------------------------------------------------
+egr_g = silindir("egr_valfi_govde", 0.03, 0.05, (1.07, ME_Y + 0.32, 0.665), "Z", M["dokum"], 32, pah=0.005)
+egr_a = kutu("egr_valfi_aktuator", (0.05, 0.05, 0.03), (1.07, ME_Y + 0.32, 0.705), M["kapak"], pah=0.005)
+egr_valfi = grup("egr_valfi", [egr_g, egr_a])
+parca(egr_valfi, "EGR valfi", "egzoz", patlatma=(-0.10, 0.22, 0.30), ust=SISTEM["egzoz"])
+egr_borusu = boru("egr_borusu", [(MX + 0.23, ME_Y + 0.05, kolektor_z), (MX + 0.22, ME_Y + 0.32, 0.60),
+                                  (MX + 0.02, ME_Y + 0.34, 0.70), (1.10, ME_Y + 0.32, 0.665)], 0.012, M["egzoz"])
+egr_emme = boru("egr_emme_baglantisi", [(1.045, ME_Y + 0.32, 0.665), (0.98, ME_Y + 0.29, 0.73),
+                                         (0.93, ME_Y + 0.29, 0.76)], 0.012, M["egzoz"])
+egr_hatti = grup("egr_borusu", [egr_borusu, egr_emme])
+parca(egr_hatti, "EGR borusu", "egzoz", patlatma=(0.05, 0.25, 0.20), ust=SISTEM["egzoz"])
+
+evap_g = silindir("evap_kanisteri_govde", 0.055, 0.25, (-0.62, -0.53, 0.14), "X", M["yakit"], 32, pah=0.01)
+evap_h = boru("evap_kanisteri_hortum", [(-0.745, -0.50, 0.15), (-0.80, -0.44, 0.16), (-0.85, -0.40, 0.19)], 0.008, M["atesleme"])
+evap = grup("evap_kanisteri", [evap_g, evap_h])
+parca(evap, "Yakıt buharı (EVAP) kanisteri", "yakit_sistemi", "benzin", patlatma=(0, -0.15, -0.15),
+      ust=SISTEM["yakit_sistemi"])
+
 bpy.context.view_layer.update()
 
 # ---------------------------------------------------------------------------

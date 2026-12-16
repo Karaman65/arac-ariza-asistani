@@ -23,21 +23,27 @@ Model bu klasördeki betikle sıfırdan üretildi, dış kaynaklı bir model kul
 ```
 arac
 ├── govde          kaporta, camlar, şasi, torpido sacı, tekerlekler, koltuklar, direksiyon, farlar, stoplar
-├── motor          motor_blogu, karter, silindir_kapagi, supap_kapagi, triger_kapagi, sanziman, hiz_sensoru, aks_sol, aks_sag
+├── motor          motor_blogu, karter, silindir_kapagi, supap_kapagi, triger_kapagi, sanziman, hiz_sensoru, aks_sol, aks_sag,
+│                  vuruntu_sensoru, krank_konum_sensoru, eksantrik_konum_sensoru
 ├── atesleme       atesleme_bobini (altında atesleme_bobini_1..4), buji_1..buji_4
-├── emme           hava_filtresi_kutusu, emme_borusu, maf_sensoru, emme_havasi_sicaklik_sensoru, gaz_kelebegi, emme_manifoldu
-├── egzoz          egzoz_manifoldu, egzoz_on_boru, oksijen_sensoru_on, katalizor, oksijen_sensoru_arka, egzoz_borusu, susturucu
-├── sogutma        radyator, fan, termostat, ust_hortum, alt_hortum
+├── emme           hava_filtresi_kutusu, emme_borusu, maf_sensoru, emme_havasi_sicaklik_sensoru, gaz_kelebegi, emme_manifoldu,
+│                  map_sensoru
+├── egzoz          egzoz_manifoldu, egzoz_on_boru, oksijen_sensoru_on, katalizor, oksijen_sensoru_arka, egzoz_borusu, susturucu,
+│                  egr_valfi, egr_borusu
+├── sogutma        radyator, fan, termostat, ust_hortum, alt_hortum, sogutma_suyu_sicaklik_sensoru
 ├── elektrik       aku
-└── yakit_sistemi  yakit_deposu
+└── yakit_sistemi  yakit_deposu, yakit_enjektorleri (altında enjektor_1..4 ve yakit_rayi), evap_kanisteri
 ```
 
 - **Ad kuralı:** `dtc_tr.json`'daki her `parcaId` modelde bir nesnenin adıdır. Unity'de `transform.Find` ya da ada göre
   arama ile bulunur. Vurgulama için o nesnenin altındaki bütün `Renderer`'lara uygulanır.
-  Bilgi tabanındaki 10 parçanın hepsi modelde var. Bu, dışa aktarılan `.glb` yeniden açılarak kontrol edildi.
+  Bilgi tabanındaki 30 kodun gösterdiği 25 parçanın hepsi modelde var (toplam 47 adlandırılmış parça).
+  Bu, dışa aktarılan `.glb` yeniden açılarak kontrol edildi. Bilgi tabanına yeni kod eklenince yeni `parcaId`'nin
+  modelde olup olmadığına bakılmalı; yoksa betiğe eklenir.
 - **Ek bilgiler** (her parçada, glTF `extras` / FBX özel özellik):
   `ad_tr` (Türkçe ad), `sistem`, `yakit` (`benzin` / `dizel` / `ortak`), `patlatma` (patlatılmış görünümde kayma vektörü).
-- **Dizel hazırlığı:** Benzine özel parçalar (`buji_*`, `atesleme_bobini`, `katalizor`) `yakit: benzin` olarak işaretli.
+- **Dizel hazırlığı:** Benzine özel parçalar (`buji_*`, `atesleme_bobini`, `katalizor`, `yakit_enjektorleri`,
+  `vuruntu_sensoru`, `evap_kanisteri`) `yakit: benzin` olarak işaretli.
   Dizel parça seti eklenince aynı gövde kullanılır, yalnızca `yakit` alanına göre parçalar açılıp kapatılır.
 - **Eksen:** Blender'da +X ileri, +Y sol, +Z yukarı, birim metre. glTF/FBX'e Y-yukarı olarak aktarılır.
   Unity'de gerekirse kök nesne (`arac`) döndürülür.
@@ -63,3 +69,35 @@ python etiketle.py "Katalizör"            # patlatılmış görünüme etiket (
 
 Parça eklerken `parca(...)` fonksiyonunu kullan. Böylece ad, sistem, yakıt ve patlatma bilgisi
 otomatik eklenir ve `parcalar.json`'a yazılır.
+
+## Unity'ye alma
+
+1. `arac_modeli.fbx` dosyasını Unity projesinde `Assets/Models/` altına kopyala (FBX'i Unity doğrudan açar;
+   `.glb` için glTFast paketi gerekir). İçe aktarma ayarlarında **Scale Factor 1**, **Convert Units açık** kalsın.
+2. Modeli sahneye sürükle. Kök nesne `arac`. Araç Blender'da +X yönüne baktığı için Unity'de önü X eksenine bakar;
+   gerekirse kökü Y ekseninde 90° döndür.
+3. `PartHighlighter` bileşenini kök nesneye (`arac`) ekle.
+
+**`PartHighlighter.cs` için gerekli değişiklik:** Modelde birçok parça (`katalizor`, `aku`, `buji_1` …) birden fazla
+alt ağdan oluşan bir **gruptur**. Bileşenin şu anki hâli yalnızca kendi `Renderer`'ı olan nesneleri tanıdığı için grup
+adlarını bulamaz. Sözlüğü "ad → altındaki bütün Renderer'lar" olacak şekilde kurmak yeterli:
+
+```csharp
+private readonly Dictionary<string, Renderer[]> parts = new Dictionary<string, Renderer[]>();
+
+void Awake()
+{
+    foreach (var t in GetComponentsInChildren<Transform>(true))
+    {
+        var rs = t.GetComponentsInChildren<Renderer>(true);
+        if (rs.Length == 0) continue;
+        parts[t.name] = rs;                       // grup adı da, tek ağ adı da çalışır
+        foreach (var r in rs)
+            if (!originalColors.ContainsKey(r)) originalColors[r] = r.material.color;
+    }
+}
+// Update ve Highlight içinde tek Renderer yerine dizideki her Renderer için aynı işlem yapılır.
+```
+
+Gövde malzemeleri (`kaporta_saydam`, `cam_saydam`) Unity'de saydam (Transparent) bir shader'a çevrilmeli,
+yoksa gövde opak görünür ve motoru kapatır.

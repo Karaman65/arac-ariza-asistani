@@ -200,13 +200,14 @@ ETIKETLER = [
     ("hava_filtresi_kutusu", "Hava filtresi"), ("egzoz_manifoldu", "Egzoz manifoldu"),
     ("oksijen_sensoru_on", "Oksijen sensörü (ön)"), ("katalizor", "Katalizör"),
     ("sanziman", "Şanzıman"), ("hiz_sensoru", "Hız sensörü"),
+    ("yakit_enjektorleri", "Yakıt enjektörleri"), ("egr_valfi", "EGR valfi"),
 ]
 
 
 def patlatilmis():
     s = ac()
     gizle(bpy.data.objects["govde"])
-    for ad in ["susturucu", "egzoz_borusu", "yakit_deposu", "aks_sol", "aks_sag", "oksijen_sensoru_arka"]:
+    for ad in ["susturucu", "egzoz_borusu", "yakit_deposu", "aks_sol", "aks_sag", "oksijen_sensoru_arka", "evap_kanisteri"]:
         gizle(bpy.data.objects[ad])
     for ob in bpy.data.objects:
         if "patlatma" in ob.keys() and ob.parent is not None and ob.parent.parent is not None \

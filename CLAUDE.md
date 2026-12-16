@@ -44,7 +44,7 @@ emulator/emulator_baslat.py       ELM327-emulator'ü istenen kodlarla başlatır
 test_kaydi.csv                    test kayıtları
 3d/                               temsilî benzinli araç modeli (.blend, .glb, .fbx), parcalar.json, üretici betik, önizlemeler
 ```
-3D model `3d/arac_modeli_olustur.py` ile bpy (Blender 5.x) kullanılarak kodla üretilir. Elle düzenleme yerine betiği değiştirip yeniden üret. Her `parcaId` modelde bir nesnenin adıdır; parçalarda `ad_tr`, `sistem`, `yakit`, `patlatma` ek bilgileri vardır (ayrıntı: `3d/README.md`).
+3D model `3d/arac_modeli_olustur.py` ile bpy (Blender 5.x) kullanılarak kodla üretilir. Bilgi tabanındaki 30 kodun bütün `parcaId`'leri modelde var (47 parça); yeni kod eklenince parçası modelde yoksa betiğe eklenmeli. **Unity notu:** modeldeki parçaların çoğu birden fazla alt ağdan oluşan grup; `PartHighlighter.cs` ad → tek Renderer yerine ad → altındaki tüm Renderer'lar eşlemesi kurmalı (örnek kod `3d/README.md` "Unity'ye alma" bölümünde). Elle düzenleme yerine betiği değiştirip yeniden üret. Her `parcaId` modelde bir nesnenin adıdır; parçalarda `ad_tr`, `sistem`, `yakit`, `patlatma` ek bilgileri vardır (ayrıntı: `3d/README.md`).
 Proje kullanıcının bilgisayarında `C:\Users\acer\AndroidStudioProjects\arac-ariza-asistani` konumunda açılır.
 
 ## Sıradaki iş
