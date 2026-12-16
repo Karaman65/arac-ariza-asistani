@@ -27,3 +27,6 @@ Thumbs.db
 
 # ELM327-emulator günlüğü
 elm.log*
+
+# Blender yedekleri
+*.blend1

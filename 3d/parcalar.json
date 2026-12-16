@@ -1,0 +1,210 @@
+{
+  "model": "arac_modeli",
+  "eksen": "Blender: +X ileri, +Y sol, +Z yukarı (dışa aktarımda Y-yukarı)",
+  "parcalar": [
+    {
+      "parcaId": "motor_blogu",
+      "ad": "Motor bloğu",
+      "sistem": "motor",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "karter",
+      "ad": "Karter (yağ haznesi)",
+      "sistem": "motor",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "silindir_kapagi",
+      "ad": "Silindir kapağı",
+      "sistem": "motor",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "supap_kapagi",
+      "ad": "Supap kapağı",
+      "sistem": "motor",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "triger_kapagi",
+      "ad": "Triger kapağı",
+      "sistem": "motor",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "sanziman",
+      "ad": "Şanzıman",
+      "sistem": "motor",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "hiz_sensoru",
+      "ad": "Araç hız sensörü",
+      "sistem": "motor",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "aks_sol",
+      "ad": "Aks",
+      "sistem": "motor",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "aks_sag",
+      "ad": "Aks",
+      "sistem": "motor",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "buji_1",
+      "ad": "Buji (1. silindir)",
+      "sistem": "atesleme",
+      "yakit": "benzin"
+    },
+    {
+      "parcaId": "buji_2",
+      "ad": "Buji (2. silindir)",
+      "sistem": "atesleme",
+      "yakit": "benzin"
+    },
+    {
+      "parcaId": "buji_3",
+      "ad": "Buji (3. silindir)",
+      "sistem": "atesleme",
+      "yakit": "benzin"
+    },
+    {
+      "parcaId": "buji_4",
+      "ad": "Buji (4. silindir)",
+      "sistem": "atesleme",
+      "yakit": "benzin"
+    },
+    {
+      "parcaId": "atesleme_bobini",
+      "ad": "Ateşleme bobinleri",
+      "sistem": "atesleme",
+      "yakit": "benzin"
+    },
+    {
+      "parcaId": "hava_filtresi_kutusu",
+      "ad": "Hava filtresi kutusu",
+      "sistem": "emme",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "emme_borusu",
+      "ad": "Emme hortumu",
+      "sistem": "emme",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "maf_sensoru",
+      "ad": "Hava kütle ölçer (MAF sensörü)",
+      "sistem": "emme",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "emme_havasi_sicaklik_sensoru",
+      "ad": "Emme havası sıcaklık sensörü",
+      "sistem": "emme",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "gaz_kelebegi",
+      "ad": "Gaz kelebeği",
+      "sistem": "emme",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "emme_manifoldu",
+      "ad": "Emme manifoldu",
+      "sistem": "emme",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "egzoz_manifoldu",
+      "ad": "Egzoz manifoldu",
+      "sistem": "egzoz",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "egzoz_on_boru",
+      "ad": "Egzoz ön borusu",
+      "sistem": "egzoz",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "oksijen_sensoru_on",
+      "ad": "Oksijen sensörü (katalizör öncesi)",
+      "sistem": "egzoz",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "katalizor",
+      "ad": "Katalitik konvertör (katalizör)",
+      "sistem": "egzoz",
+      "yakit": "benzin"
+    },
+    {
+      "parcaId": "oksijen_sensoru_arka",
+      "ad": "Oksijen sensörü (katalizör sonrası)",
+      "sistem": "egzoz",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "egzoz_borusu",
+      "ad": "Egzoz borusu",
+      "sistem": "egzoz",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "susturucu",
+      "ad": "Susturucu",
+      "sistem": "egzoz",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "radyator",
+      "ad": "Radyatör",
+      "sistem": "sogutma",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "fan",
+      "ad": "Radyatör fanı",
+      "sistem": "sogutma",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "termostat",
+      "ad": "Termostat",
+      "sistem": "sogutma",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "ust_hortum",
+      "ad": "Radyatör üst hortumu",
+      "sistem": "sogutma",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "alt_hortum",
+      "ad": "Radyatör alt hortumu",
+      "sistem": "sogutma",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "aku",
+      "ad": "Akü",
+      "sistem": "elektrik",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "yakit_deposu",
+      "ad": "Yakıt deposu",
+      "sistem": "yakit_sistemi",
+      "yakit": "ortak"
+    }
+  ]
+}

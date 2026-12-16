@@ -42,7 +42,9 @@ app/src/test/.../DtcRepositoryTest.kt 5 JUnit testi (dtc_tr.json denetimi; test 
 app/src/main/AndroidManifest.xml  INTERNET; BLUETOOTH/BLUETOOTH_ADMIN (maxSdk 30); BLUETOOTH_CONNECT; dikey ekran
 emulator/emulator_baslat.py       ELM327-emulator'ü istenen kodlarla başlatır (pip install ELM327-emulator)
 test_kaydi.csv                    test kayıtları
+3d/                               temsilî benzinli araç modeli (.blend, .glb, .fbx), parcalar.json, üretici betik, önizlemeler
 ```
+3D model `3d/arac_modeli_olustur.py` ile bpy (Blender 5.x) kullanılarak kodla üretilir. Elle düzenleme yerine betiği değiştirip yeniden üret. Her `parcaId` modelde bir nesnenin adıdır; parçalarda `ad_tr`, `sistem`, `yakit`, `patlatma` ek bilgileri vardır (ayrıntı: `3d/README.md`).
 Proje kullanıcının bilgisayarında `C:\Users\acer\AndroidStudioProjects\arac-ariza-asistani` konumunda açılır.
 
 ## Sıradaki iş
@@ -52,7 +54,7 @@ Tamamlananlar (2026-12-16): git origin/main'e bağlandı; `gradlew test` geçiyo
 
 ## Sonraki aşamalar (raporlardaki plan)
 - Bilgi tabanını 30, sonra 50 koda çıkarmak; doğrulananları işaretlemek.
-- 3D model kaynağını ve lisansını kesinleştirmek; Unity + AR Foundation tarafı (Android uygulamaya Unity as a Library ya da ayrı modül olarak).
+- 3D model hazır (3d/, kendi üretimimiz, lisans sorunu yok). Sırada: Unity + AR Foundation tarafı (Android uygulamaya Unity as a Library ya da ayrı modül olarak).
 - Ölçülecek hedefler: kod okuma doğruluğu, kod-parça eşleştirme, 3D/AR performansı (≥ 30 FPS, vurgulama ≤ 1 s), uyarı ışığı tanıma (makro F1 ≥ 0,85, ek hedef), SUS ≥ 70.
 
 ## Bilinen notlar
