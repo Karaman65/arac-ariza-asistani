@@ -21,8 +21,16 @@ Emülatör açılınca "CMD>" istemi gelir; çıkmak için `quit` yaz ya da Ctrl
 import argparse
 import sys
 
+import elm.elm as elm_core
 import elm.obd_message as obd_message
 from elm.interpreter import main as elm_main
+
+# Windows düzeltmesi: istemci (telefondaki uygulama) aniden kapanınca Windows
+# ConnectionResetError yerine ConnectionAbortedError (WinError 10053) verir. Emülatör
+# yalnızca ilkini "istemci gitti" sayıyor; ikincisinde aynı hatayı sonsuz döngüde
+# yazıp bir daha bağlantı kabul etmiyor. except ifadesi bu adı çalışma anında modülde
+# aradığı için ortak üst sınıfla değiştirmek ikisini de yakalatır.
+elm_core.ConnectionResetError = ConnectionError
 
 GROUPS = {"P": 0, "C": 1, "B": 2, "U": 3}
 

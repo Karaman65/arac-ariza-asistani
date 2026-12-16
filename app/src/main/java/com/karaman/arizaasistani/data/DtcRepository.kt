@@ -22,6 +22,12 @@ enum class Urgency(val label: String) {
     HIGH("Yüksek: Mümkün olan en kısa sürede servise gidin"),
     ;
 
+    /** Kısa ad: "Düşük", "Orta", "Yüksek". */
+    val title: String get() = label.substringBefore(":")
+
+    /** Öneri kısmı: "Yakın zamanda servise gösterin" gibi. */
+    val advice: String get() = label.substringAfter(": ")
+
     companion object {
         fun fromKey(key: String): Urgency = when (key.lowercase()) {
             "dusuk" -> LOW

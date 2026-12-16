@@ -31,6 +31,12 @@ class ObdSession(private val repository: DtcRepository) {
         private set
     var hasRead by mutableStateOf(false)
         private set
+    /** Son durum mesajı bir hata ya da uyarı mı? Ekranda kırmızı gösterilir. */
+    var isError by mutableStateOf(false)
+        private set
+    /** Son başarılı okumanın zamanı (System.currentTimeMillis). */
+    var lastReadAt by mutableStateOf<Long?>(null)
+        private set
 
     /** Adaptörle yapılan ham konuşma. Test kaydı için ekran görüntüsü alınabilir. */
     val log = mutableStateListOf<String>()
@@ -41,13 +47,15 @@ class ObdSession(private val repository: DtcRepository) {
 
     fun info(code: String): DtcInfo? = repository.find(code)
 
-    fun setMessage(message: String) {
+    fun setMessage(message: String, error: Boolean = true) {
         status = message
+        isError = error
     }
 
     suspend fun connect(newTransport: ObdTransport) {
         if (busy) return
         busy = true
+        isError = false
         status = "Bağlanıyor: ${newTransport.description}..."
         try {
             val newClient = withContext(Dispatchers.IO) {
@@ -69,6 +77,7 @@ class ObdSession(private val repository: DtcRepository) {
         } catch (e: Exception) {
             withContext(Dispatchers.IO) { runCatching { newTransport.close() } }
             connected = false
+            isError = true
             status = "Bağlantı hatası: ${e.message}"
             postLog("! ${e.javaClass.simpleName}: ${e.message}")
         } finally {
@@ -76,10 +85,12 @@ class ObdSession(private val repository: DtcRepository) {
         }
     }
 
-    suspend fun readCodes() {
-        val c = client ?: return
-        if (busy) return
+    /** Kodları okur; başarılıysa true döner (ekran listeye geçer). */
+    suspend fun readCodes(): Boolean {
+        val c = client ?: return false
+        if (busy) return false
         busy = true
+        isError = false
         status = "Arıza kodları okunuyor..."
         try {
             val (stored, pending) = withContext(Dispatchers.IO) {
@@ -88,10 +99,14 @@ class ObdSession(private val repository: DtcRepository) {
             storedCodes = stored
             pendingCodes = pending
             hasRead = true
+            lastReadAt = System.currentTimeMillis()
             status = "Okuma tamam: ${stored.size} kayıtlı, ${pending.size} bekleyen kod"
+            return true
         } catch (e: Exception) {
+            isError = true
             status = "Okuma hatası: ${e.message}"
             postLog("! ${e.javaClass.simpleName}: ${e.message}")
+            return false
         } finally {
             busy = false
         }
@@ -100,6 +115,7 @@ class ObdSession(private val repository: DtcRepository) {
     suspend fun disconnect() {
         withContext(Dispatchers.IO) { closeCurrent() }
         connected = false
+        isError = false
         status = "Bağlantı kesildi"
     }
 

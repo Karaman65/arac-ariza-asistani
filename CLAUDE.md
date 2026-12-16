@@ -25,8 +25,13 @@ Kullanıcıyla **Türkçe ve samimi** konuş.
 Eksiksiz Android Studio projesi: Gradle 9.3.1, AGP 9.1.1 (yerleşik Kotlin), Kotlin Compose eklentisi 2.2.10, Compose BOM 2026.02.01, compileSdk 36.1, minSdk 24, Java 11. Sürümler kullanıcının çalışan MedMinder projesiyle aynı tutuldu; değiştirirken buna dikkat et.
 ```
 app/src/main/java/com/karaman/arizaasistani/
-  MainActivity.kt          Compose arayüzü (Emülatör/Bluetooth seçimi, Bağlan / Kodları oku / Kes)
-  ObdSession.kt            bağlantı durumu, okuma, log (Dispatchers.IO)
+  MainActivity.kt          ekran geçişi (bağlantı → kod listesi → ayrıntı; kütüphanesiz, BackHandler)
+  ObdSession.kt            bağlantı durumu, okuma, log, isError, lastReadAt (Dispatchers.IO)
+  ui/ConnectionScreen.kt   bağlantı türü, IP/port (USB 127.0.0.1 / sanal telefon 10.0.2.2), BT cihaz listesi, günlük
+  ui/CodesScreen.kt        özet, kayıtlı/bekleyen bölümleri, aciliyete göre sıralı satırlar
+  ui/DetailScreen.kt       aciliyet kartı, açıklama, nedenler, 3D parça (düğme pasif: "yakında")
+  ui/ConnectionPrefs.kt    son IP/port/mod/BT adresi (SharedPreferences)
+  ui/Theme.kt, Components.kt  açık/koyu tema, sabit aciliyet renkleri, ortak bileşenler
   obd/Elm327Client.kt      AT init (ATZ, ATE0, ATL0, ATH0, ATSP0, 0100, ATDPN), mod 03/07, ATRV
   obd/DtcParser.kt         SAE J2012 çözümleme; CAN sayım baytı, çok çerçeveli yanıt, K-Line dolgu, emülatör tuhaflıkları
   obd/transport/           ObdTransport arayüzü, TcpTransport (emülatör), BluetoothTransport (SPP UUID + yansıma yedeği)
@@ -41,9 +46,9 @@ test_kaydi.csv                    test kayıtları
 Proje kullanıcının bilgisayarında `C:\Users\acer\AndroidStudioProjects\arac-ariza-asistani` konumunda açılır.
 
 ## Sıradaki iş
-Tamamlananlar (2026-12-16): git origin/main'e bağlandı; `gradlew test` geçiyor; emülatörle uçtan uca test hem Android Studio sanal telefonunda hem Redmi Note 10S'te geçti (`test_kaydi.csv`); bilgi tabanı 30 koda çıktı.
+Tamamlananlar (2026-12-16): git origin/main'e bağlandı; `gradlew test` geçiyor; emülatörle uçtan uca test hem Android Studio sanal telefonunda hem Redmi Note 10S'te geçti (`test_kaydi.csv`); bilgi tabanı 30 koda çıktı; arayüz üç ekrana (bağlantı, kod listesi, kod ayrıntısı) ayrıldı.
 1. Adaptör (Vgate iCar Pro V2.1, BT 3.0, eşleşme adı V-LINK, PIN 1234) gelince ödünç bir araçta ilk gerçek test yapılır ve `test_kaydi.csv`'ye işlenir.
-2. Bilgi tabanını 50 koda çıkar; arayüzü prototipten ürüne taşı (ekranlar: bağlantı, kod listesi, kod ayrıntısı).
+2. Bilgi tabanını 50 koda çıkar.
 
 ## Sonraki aşamalar (raporlardaki plan)
 - Bilgi tabanını 30, sonra 50 koda çıkarmak; doğrulananları işaretlemek.
@@ -56,5 +61,6 @@ Tamamlananlar (2026-12-16): git origin/main'e bağlandı; `gradlew test` geçiyo
   - Android Studio sanal telefonu: IP `10.0.2.2`, port 35000.
   - Gerçek telefon USB ile: `adb reverse tcp:35000 tcp:35000`, uygulamada IP `127.0.0.1` (kablo çıkınca köprü yeniden kurulur). Emülatör `--arayuz 127.0.0.1` ile başlatılabilir.
   - `--bluetooth` seçeneği bilgisayarda SPP sunucusu açar (Windows'ta çalıştığı görüldü, telefonla henüz denenmedi; emülatör kanal 4 seçti, uygulamanın yedek yolu kanal 1'i dener).
-- ELM327-emulator aynı anda tek TCP istemcisine hizmet verir; istemci aniden koparsa (uygulama zorla kapatılırsa) WinError 10053 döngüsüne girip dinlemeyi bırakabilir, yeniden başlatmak gerekir. Önce uygulamada "Kes".
+- ELM327-emulator aynı anda tek TCP istemcisine hizmet verir (ikinci istemci "5000 ms içinde cevap vermedi" alır). İstemci aniden koparsa Windows WinError 10053 (ConnectionAbortedError) verir; emülatör yalnızca ConnectionResetError'u tanıdığı için sonsuz döngüye giriyordu. `emulator_baslat.py` bunu `elm_core.ConnectionResetError = ConnectionError` ile düzeltiyor; emülatörü hep bu betikle başlat.
+- Xiaomi'de `adb shell input tap` ek güvenlik ayarı olmadan reddedilir; arayüzü otomatik dolaşmak için Android Studio sanal telefonu kullanılır (ona da `adb reverse` yapılınca IP 127.0.0.1 çalışır).
 - Commit mesajları Türkçe yazılıyor.
