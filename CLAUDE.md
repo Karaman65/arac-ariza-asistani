@@ -31,8 +31,9 @@ app/src/main/java/com/karaman/arizaasistani/
   obd/DtcParser.kt         SAE J2012 çözümleme; CAN sayım baytı, çok çerçeveli yanıt, K-Line dolgu, emülatör tuhaflıkları
   obd/transport/           ObdTransport arayüzü, TcpTransport (emülatör), BluetoothTransport (SPP UUID + yansıma yedeği)
   data/DtcRepository.kt    assets/dtc_tr.json okuyucu (org.json)
-app/src/main/assets/dtc_tr.json   10 kod (P0101, P0113, P0128, P0133, P0171, P0300, P0301, P0420, P0500, P0562)
-app/src/test/.../DtcParserTest.kt 14 JUnit testi (hepsi geçiyor)
+app/src/main/assets/dtc_tr.json   30 genel P0 kodu, koda göre sıralı, hepsi dogrulandi: false
+app/src/test/.../DtcParserTest.kt     14 JUnit testi (ayrıştırıcı)
+app/src/test/.../DtcRepositoryTest.kt 5 JUnit testi (dtc_tr.json denetimi; test bağımlılığı org.json)
 app/src/main/AndroidManifest.xml  INTERNET; BLUETOOTH/BLUETOOTH_ADMIN (maxSdk 30); BLUETOOTH_CONNECT; dikey ekran
 emulator/emulator_baslat.py       ELM327-emulator'ü istenen kodlarla başlatır (pip install ELM327-emulator)
 test_kaydi.csv                    test kayıtları
@@ -40,10 +41,9 @@ test_kaydi.csv                    test kayıtları
 Proje kullanıcının bilgisayarında `C:\Users\acer\AndroidStudioProjects\arac-ariza-asistani` konumunda açılır.
 
 ## Sıradaki iş
-1. Projeyi telefonda çalıştır (Xiaomi Redmi Note 10S, USB hata ayıklama) ve `gradlew test` ile 14 testi doğrula.
-2. Araçsız test: bilgisayarda `python emulator/emulator_baslat.py` çalıştır (varsayılan port 35000). Telefon aynı Wi-Fi'da olmalı; uygulamada Emülatör seçilip bilgisayarın yerel IP'si ve port girilir. Windows güvenlik duvarı portu engelleyebilir.
-3. Adaptör (Vgate iCar Pro V2.1, BT 3.0, eşleşme adı V-LINK, PIN 1234) gelince ödünç bir araçta ilk gerçek test yapılır ve `test_kaydi.csv`'ye işlenir.
-4. Bilgi tabanını 30, sonra 50 koda çıkar; arayüzü prototipten ürüne taşı (ekranlar: bağlantı, kod listesi, kod ayrıntısı).
+Tamamlananlar (2026-12-16): git origin/main'e bağlandı; `gradlew test` geçiyor; emülatörle uçtan uca test hem Android Studio sanal telefonunda hem Redmi Note 10S'te geçti (`test_kaydi.csv`); bilgi tabanı 30 koda çıktı.
+1. Adaptör (Vgate iCar Pro V2.1, BT 3.0, eşleşme adı V-LINK, PIN 1234) gelince ödünç bir araçta ilk gerçek test yapılır ve `test_kaydi.csv`'ye işlenir.
+2. Bilgi tabanını 50 koda çıkar; arayüzü prototipten ürüne taşı (ekranlar: bağlantı, kod listesi, kod ayrıntısı).
 
 ## Sonraki aşamalar (raporlardaki plan)
 - Bilgi tabanını 30, sonra 50 koda çıkarmak; doğrulananları işaretlemek.
@@ -52,4 +52,9 @@ Proje kullanıcının bilgisayarında `C:\Users\acer\AndroidStudioProjects\arac-
 
 ## Bilinen notlar
 - ELM327-emulator gerçek CAN araçlarından farklı yanıt verir (CAN sayım baytı yok, çok çerçeveli yanıtta `n:` öneki yok). `DtcParser` ikisini de destekliyor; bu davranışı bozma, testler bunu kapsıyor.
+- Araçsız test (emülatör): Windows'ta `python` yerine `py` çalışır. Bilgisayar okul ağında kabloyla, telefon Wi-Fi'da; okul ağı cihazları ayırdığı için Wi-Fi ile bağlanılamaz. Yöntemler:
+  - Android Studio sanal telefonu: IP `10.0.2.2`, port 35000.
+  - Gerçek telefon USB ile: `adb reverse tcp:35000 tcp:35000`, uygulamada IP `127.0.0.1` (kablo çıkınca köprü yeniden kurulur). Emülatör `--arayuz 127.0.0.1` ile başlatılabilir.
+  - `--bluetooth` seçeneği bilgisayarda SPP sunucusu açar (Windows'ta çalıştığı görüldü, telefonla henüz denenmedi; emülatör kanal 4 seçti, uygulamanın yedek yolu kanal 1'i dener).
+- ELM327-emulator aynı anda tek TCP istemcisine hizmet verir; istemci aniden koparsa (uygulama zorla kapatılırsa) WinError 10053 döngüsüne girip dinlemeyi bırakabilir, yeniden başlatmak gerekir. Önce uygulamada "Kes".
 - Commit mesajları Türkçe yazılıyor.

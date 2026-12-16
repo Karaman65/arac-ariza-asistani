@@ -34,6 +34,7 @@ app/src/main/java/com/karaman/arizaasistani/
     └── transport/                  TCP (emülatör) ve Bluetooth (SPP) bağlantısı
 app/src/main/assets/dtc_tr.json     Türkçe arıza kodu bilgi tabanı
 app/src/test/java/com/karaman/arizaasistani/obd/DtcParserTest.kt
+app/src/test/java/com/karaman/arizaasistani/data/DtcRepositoryTest.kt
 ```
 
 ## 2. Telefona yükle
@@ -44,8 +45,10 @@ Bluetooth izni ilk bağlantıda sorulur.
 
 ## 3. Birim testlerini çalıştır
 
-`DtcParserTest.kt` dosyasına sağ tıkla → **Run 'DtcParserTest'** (ya da terminalde `gradlew test`). 14 testin hepsi geçmeli.
-Bu testler gerçek araç cevap biçimlerini ve emülatörün biçimini birlikte kontrol ediyor.
+`DtcParserTest.kt` dosyasına sağ tıkla → **Run 'DtcParserTest'** (ya da terminalde `gradlew test`). 19 testin hepsi geçmeli.
+`DtcParserTest` (14 test) gerçek araç cevap biçimlerini ve emülatörün biçimini birlikte kontrol ediyor.
+`DtcRepositoryTest` (5 test) `dtc_tr.json`'u denetliyor: en az 30 kod, tekrar yok, yalnızca P0 kodları,
+geçerli aciliyet değerleri, boş alan yok. Kod ekledikten sonra mutlaka çalıştır.
 
 ## 4. Emülatörle dene (adaptör ve araç gerekmez)
 
@@ -93,7 +96,7 @@ Raporun "başlangıç testleri" bölümünde beklenen ve gözlenen sonuçlarla b
   (`43 02 01 33 04 20`), emülatör göndermez (`43 01 33 04 20`). Emülatör çok çerçeveli cevapları da
   gerçek ELM327'den farklı biçimde yazar. Ayrıştırıcı ikisini de tanıyor, birim testleri bunu kontrol ediyor.
   Raporda iki katmanlı testin (emülatör + gerçek araç) gerekçesi olarak kullanabilirsin.
-- **`dtc_tr.json`:** Şu an 10 yaygın P0 kodu var. Hepsi `"dogrulandi": false`; bir ustaya
+- **`dtc_tr.json`:** Şu an 30 yaygın P0 kodu var. Hepsi `"dogrulandi": false`; bir ustaya
   kontrol ettirdikçe `true` yap. `parcaId` alanları ileride Unity'deki 3D parça adlarıyla eşleşecek.
 - **Bluetooth:** Klasik Bluetooth (SPP) adaptörler içindir (ör. Vgate iCar Pro BT 3.0).
   Yalnızca BLE kullanan adaptörlerde bağlanmaz; o durum ayrıca eklenmeli.
