@@ -3,3 +3,5 @@ Tarih,Ortam (Emülatör/Araç),Test edilen,Araç marka-model-yıl,Adaptör,Proto
 2026-12-15,Emülatör,Çekirdek kod (bilgisayarda JVM),-,ELM327-emulator v4.0.0,6 (CAN 11 bit 500k),P0133;P0420,P0133;P0420,Geçti,Tek çerçeveli cevap
 2026-12-15,Emülatör,Çekirdek kod (bilgisayarda JVM),-,ELM327-emulator v4.0.0,6 (CAN 11 bit 500k),U0100,U0100,Geçti,P dışı kod
 2026-12-15,Emülatör,Çekirdek kod (bilgisayarda JVM),-,ELM327-emulator v4.0.0,6 (CAN 11 bit 500k),(yok),(yok),Geçti,Kodsuz durum
+2026-12-16,Emülatör,Android uygulaması (sanal telefon API 37 - TCP 10.0.2.2:35000),-,ELM327-emulator v4.0.0,6 (CAN 11 bit 500k),P0133;P0420 / bekleyen P0171,P0133;P0420 / bekleyen P0171,Geçti,Uçtan uca: bağlan + mod 03/07 + Türkçe açıklama
+2026-12-16,Emülatör,Android uygulaması (Redmi Note 10S - Android 12 - USB adb reverse 127.0.0.1:35000),-,ELM327-emulator v4.0.0,6 (CAN 11 bit 500k),P0133;P0420 / bekleyen P0171,P0133;P0420 / bekleyen P0171,Geçti,Gerçek telefonda uçtan uca; okul ağı cihazları ayırdığı için USB köprüsü kullanıldı

@@ -10,6 +10,11 @@ Kullanım (bilgisayarda, telefonla aynı Wi-Fi ağında):
 Ardından telefondaki uygulamada "Emülatör (TCP)" seçip bilgisayarın IP adresini
 (Windows'ta `ipconfig` -> IPv4 Address) ve 35000 portunu gir.
 
+Ağ yoksa / okul ağı cihazları ayırıyorsa Bluetooth ile (adaptör yerine bilgisayar):
+    python emulator_baslat.py --kayitli P0133,P0420 --bekleyen P0171 --bluetooth
+Telefonu Windows Bluetooth ayarlarından bilgisayarla eşleştir, uygulamada
+"Bluetooth adaptör" seçip listeden bilgisayarın adını seç.
+
 Emülatör açılınca "CMD>" istemi gelir; çıkmak için `quit` yaz ya da Ctrl+C.
 """
 
@@ -43,15 +48,21 @@ def run() -> None:
     parser.add_argument("--port", default="35000", help="TCP portu (varsayılan 35000)")
     parser.add_argument("--arayuz", default="0.0.0.0",
                         help="Dinlenecek adres. 0.0.0.0 = ağdaki telefon bağlanabilir")
+    parser.add_argument("--bluetooth", nargs="?", const="ELM327", default=None, metavar="AD",
+                        help="TCP yerine bilgisayarın Bluetooth'unda SPP sunucusu aç "
+                             "(varsayılan ad ELM327). Telefon önce bilgisayarla eşleştirilmeli.")
     args = parser.parse_args()
 
     obd_message.DTC_STORED[:] = parse_list(args.kayitli)
     obd_message.DTC_PENDING[:] = parse_list(args.bekleyen)
     print(f"Kayıtlı kodlar : {args.kayitli or '(yok)'} -> {obd_message.DTC_STORED}")
     print(f"Bekleyen kodlar: {args.bekleyen or '(yok)'} -> {obd_message.DTC_PENDING}")
-    print(f"TCP {args.arayuz}:{args.port} üzerinde dinleniyor (senaryo: car)")
-
-    sys.argv = [sys.argv[0], "-n", args.port, "-i", args.arayuz, "-s", "car"]
+    if args.bluetooth:
+        print(f"Bluetooth SPP sunucusu '{args.bluetooth}' adıyla açılıyor (senaryo: car)")
+        sys.argv = [sys.argv[0], "-w", args.bluetooth, "-s", "car"]
+    else:
+        print(f"TCP {args.arayuz}:{args.port} üzerinde dinleniyor (senaryo: car)")
+        sys.argv = [sys.argv[0], "-n", args.port, "-i", args.arayuz, "-s", "car"]
     elm_main()
 
 
