@@ -59,7 +59,7 @@ Proje kullanıcının bilgisayarında `C:\Users\acer\AndroidStudioProjects\arac-
 
 ## Sıradaki iş
 Tamamlananlar (2026-12-16): git origin/main'e bağlandı; `gradlew test` geçiyor; emülatörle uçtan uca test hem Android Studio sanal telefonunda hem Redmi Note 10S'te geçti (`test_kaydi.csv`); bilgi tabanı 30 koda çıktı; arayüz üç ekrana (bağlantı, kod listesi, kod ayrıntısı) ayrıldı; Unity as a Library bağlantı testi geçti (ayrıntı → "3D modelde göster" → Unity ayrı süreçte açılır, parça vurgulanır, geri dönünce OBD bağlantısı korunur).
-3D model Unity'de (2026-12-17): katalizor ve buji_1 vurgusu sanal telefonda denendi, çalışıyor. Sıradaki 3D işi: patlatılmış görünüm (FBX'teki `patlatma` özel özelliği), parçanın Türkçe adı (`ad_tr`), FPS ve vurgulama süresi ölçümü, Redmi'de deneme.
+3D model Unity'de (2026-12-17): katalizor ve buji_1 vurgusu sanal telefonda ve Redmi'de (2026-12-19) çalışıyor. Redmi FPS ölçümü (SurfaceFlinger): 30'a kilitli (Unity'nin Android varsayılanı, `targetFrameRate` ayarlanmadı), ortalama 29,2 / 27,5; 3D ekranın 3. saniyesinde ~0,6 s'lik tek takılma var (sebebi henüz ölçülmedi). Sıradaki 3D işi: `targetFrameRate = 60` ile gerçek kapasiteyi ölçmek, vurgulama süresi ve takılma için uygulama içi zaman ölçümü, patlatılmış görünüm (FBX'teki `patlatma` özel özelliği), parçanın Türkçe adı (`ad_tr`).
 1. Adaptör (Vgate iCar Pro V2.1, BT 3.0, eşleşme adı V-LINK, PIN 1234) gelince ödünç bir araçta ilk gerçek test yapılır ve `test_kaydi.csv`'ye işlenir.
 2. Bilgi tabanını 50 koda çıkar.
 
