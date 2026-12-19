@@ -29,6 +29,9 @@ public class PartHighlighter : MonoBehaviour
 
     void Awake()
     {
+        // Unity Android'de varsayılan olarak 30 FPS'e kilitler; ekranın yenileme hızına (çoğu telefonda 60) izin ver.
+        Application.targetFrameRate = 60;
+
         // Ebeveyn önce gelir (derinlik öncelikli sıra); aynı ad iki kez varsa üstteki (grup) kalır.
         foreach (var t in GetComponentsInChildren<Transform>(true))
         {
