@@ -24,7 +24,14 @@ import androidx.compose.ui.unit.dp
 import com.karaman.arizaasistani.data.DtcInfo
 
 @Composable
-fun DetailScreen(code: String, info: DtcInfo?, pending: Boolean, onBack: () -> Unit) {
+fun DetailScreen(
+    code: String,
+    info: DtcInfo?,
+    pending: Boolean,
+    /** null: bu sürümde 3D modül yok, düğme pasif kalır. */
+    onOpen3D: ((partId: String) -> Unit)?,
+    onBack: () -> Unit,
+) {
     Scaffold(topBar = { AppTopBar("Kod ayrıntısı", onBack) }) { padding ->
         Column(
             modifier = Modifier
@@ -42,7 +49,7 @@ fun DetailScreen(code: String, info: DtcInfo?, pending: Boolean, onBack: () -> U
             if (info == null) {
                 UnknownCode(code)
             } else {
-                KnownCode(info)
+                KnownCode(info, onOpen3D)
             }
             Disclaimer()
         }
@@ -50,7 +57,7 @@ fun DetailScreen(code: String, info: DtcInfo?, pending: Boolean, onBack: () -> U
 }
 
 @Composable
-private fun KnownCode(info: DtcInfo) {
+private fun KnownCode(info: DtcInfo, onOpen3D: ((String) -> Unit)?) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(info.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         HintText("Sistem: ${info.system}")
@@ -88,8 +95,12 @@ private fun KnownCode(info: DtcInfo) {
                 },
             )
             HintText("3D model benzinli motorların ortak yapısını temsil eder. Parçanın tam konumu araca göre değişebilir.")
-            OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
-                Text("3D modelde göster (yakında)")
+            OutlinedButton(
+                onClick = { onOpen3D?.invoke(info.partId) },
+                enabled = onOpen3D != null,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(if (onOpen3D != null) "3D modelde göster" else "3D modelde göster (bu sürümde yok)")
             }
         }
     }

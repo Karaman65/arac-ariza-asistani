@@ -13,7 +13,7 @@ android {
 
     defaultConfig {
         applicationId = "com.karaman.arizaasistani"
-        minSdk = 24
+        minSdk = 25 // Unity 6.3 en az API 25 istiyor
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
@@ -49,6 +49,9 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
     implementation(libs.kotlinx.coroutines.android)
+
+    // 3D model (Unity as a Library). Yalnızca unity/export varsa eklenir; bkz. settings.gradle.kts
+    if (rootProject.findProject(":unityLibrary") != null) implementation(project(":unityLibrary"))
 
     testImplementation(libs.junit)
     testImplementation(libs.org.json) // birim testinde gerçek org.json (Android stub yerine)

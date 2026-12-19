@@ -12,7 +12,7 @@ açıklamasını ve 3D modelde hangi parçaya denk geldiğini gösteriyor. Adapt
 
 ## 1. Projeyi Android Studio'da aç
 
-Bu repo eksiksiz bir Android Studio projesidir (Gradle 9.3.1, AGP 9.1.1, Kotlin 2.2.10, Compose, minSdk 24).
+Bu repo eksiksiz bir Android Studio projesidir (Gradle 9.3.1, AGP 9.1.1, Kotlin 2.2.10, Compose, minSdk 25).
 
 - **İlk kez:** Android Studio → **File → New → Project from Version Control** → URL:
   `https://github.com/Karaman65/arac-ariza-asistani` → **Clone**.
@@ -89,6 +89,29 @@ Emülatörü kapatmak için `CMD>` istemine `quit` yaz ya da Ctrl+C'ye bas.
 Her denemeyi `test_kaydi.csv` dosyasına bir satır olarak yaz. "Ham iletişim günlüğünü göster"
 butonu adaptörle yapılan konuşmanın tamamını gösterir; ekran görüntüsünü al ya da metni kaydet.
 Raporun "başlangıç testleri" bölümünde beklenen ve gözlenen sonuçlarla birlikte bu kayıtları kullanırsın.
+
+## 7. 3D model (Unity)
+
+3D görünüm `unity/AracModel3D` klasöründeki Unity 6.3 LTS (6000.3.22f1, Android modülüyle) projesidir.
+Android uygulamasına "Unity as a Library" olarak gömülür: kod ayrıntısındaki **3D modelde göster**
+düğmesi Unity ekranını açar ve `parcaId` adlı parçayı kırmızı vurgular.
+
+1. Unity projesini Android kütüphanesi olarak dışa aktar (birkaç dakika). Unity Editor'de
+   **Araç Arıza → Android kütüphanesi olarak dışa aktar** menüsü ya da komut satırından:
+   ```
+   "C:\Program Files\Unity\Hub\Editor\6000.3.22f1\Editor\Unity.exe" -batchmode -quit ^
+     -projectPath unity\AracModel3D -buildTarget Android ^
+     -executeMethod AndroidLibraryExport.Export -logFile unity_export.log
+   ```
+   Çıktı `unity/export/` klasörüne yazılır (yaklaşık 230 MB, git'e eklenmez).
+2. Android Studio'da Gradle'ı senkronize et ve uygulamayı çalıştır. İlk derleme Unity'nin C++
+   kodunu derlediği için birkaç dakika sürer.
+
+`unity/export/` yoksa uygulama 3D'siz derlenir ve düğme pasif kalır; testler yine çalışır.
+Unity ekranı ayrı bir süreçte (`:Unity`) çalışır; geri dönünce OBD bağlantısı kopmaz.
+Sahne `3d/arac_modeli.fbx` modelini kullanır ve dışa aktarmada koddan yeniden kurulur. Model değişirse FBX'i
+`unity/AracModel3D/Assets/Models/` altına yeniden kopyala. Vurgulanan parça başka parçaların arkasında kalsa da
+yarı saydam kırmızı bir katmanla görünür, kamera da parçaya yaklaşır.
 
 ## Bilinmesi gerekenler
 

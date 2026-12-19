@@ -30,3 +30,14 @@ elm.log*
 
 # Blender yedekleri
 *.blend1
+
+# Unity (unity/AracModel3D) ve dışa aktarılan Android kütüphanesi
+unity/AracModel3D/[Ll]ibrary/
+unity/AracModel3D/[Tt]emp/
+unity/AracModel3D/[Ll]ogs/
+unity/AracModel3D/[Uu]ser[Ss]ettings/
+unity/AracModel3D/[Oo]bj/
+unity/AracModel3D/[Bb]uild*/
+unity/AracModel3D/*.csproj
+unity/AracModel3D/*.sln
+unity/export/

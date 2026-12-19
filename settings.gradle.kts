@@ -24,3 +24,10 @@ dependencyResolutionManagement {
 
 rootProject.name = "AracArizaAsistani"
 include(":app")
+
+// Unity 3D modülü (unity/export/unityLibrary). Unity'den dışa aktarılmadıysa uygulama 3D'siz derlenir.
+val unityLibraryDir = file("unity/export/unityLibrary")
+if (unityLibraryDir.isDirectory) {
+    include(":unityLibrary")
+    project(":unityLibrary").projectDir = unityLibraryDir
+}

@@ -3,7 +3,10 @@ package com.karaman.arizaasistani
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -30,7 +33,7 @@ class MainActivity : ComponentActivity() {
         val prefs = ConnectionPrefs(this)
         setContent {
             AppTheme {
-                AppNavigation(session, prefs, ::pairedDevices)
+                AppNavigation(session, prefs, ::pairedDevices, if (unityAvailable) ::open3D else null)
             }
         }
     }
@@ -40,10 +43,30 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    /** Unity modülü (unityLibrary) bu derlemeye eklendi mi? */
+    private val unityAvailable: Boolean by lazy {
+        runCatching { Class.forName(UNITY_ACTIVITY) }.isSuccess
+    }
+
+    /** 3D modeli açar; Unity tarafı Intent'teki "parcaId" ile parçayı vurgular. */
+    private fun open3D(partId: String) {
+        val intent = Intent().setClassName(this, UNITY_ACTIVITY).putExtra(EXTRA_PART_ID, partId)
+        try {
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(this, "3D modül açılamadı", Toast.LENGTH_SHORT).show()
+        }
+    }
+
     @SuppressLint("MissingPermission")
     private fun pairedDevices(): List<BluetoothDevice> {
         val adapter = getSystemService(BluetoothManager::class.java)?.adapter ?: return emptyList()
         return adapter.bondedDevices?.toList().orEmpty()
+    }
+
+    private companion object {
+        const val UNITY_ACTIVITY = "com.unity3d.player.UnityPlayerActivity"
+        const val EXTRA_PART_ID = "parcaId"
     }
 }
 
@@ -55,6 +78,7 @@ private fun AppNavigation(
     session: ObdSession,
     prefs: ConnectionPrefs,
     loadPairedDevices: () -> List<BluetoothDevice>,
+    onOpen3D: ((String) -> Unit)?,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.CONNECTION) }
     var detailCode by rememberSaveable { mutableStateOf<String?>(null) }
@@ -63,8 +87,12 @@ private fun AppNavigation(
     // Kodlar okunmadan liste/ayrıntı ekranı gösterilmez (ör. süreç yeniden başlatıldıysa).
     val current = if (session.hasRead) screen else Screen.CONNECTION
 
+    // Ekranı çağrı anında durumdan oku: Compose ::back referansını hatırlayıp sonraki
+    // kompozisyonlarda yenilemediği için yukarıdaki `current` burada eski kalabiliyordu
+    // (geri tuşu ayrıntıdan listeye değil bağlantı ekranına atlıyordu).
     fun back() {
-        screen = if (current == Screen.DETAIL) Screen.CODES else Screen.CONNECTION
+        val now = if (session.hasRead) screen else Screen.CONNECTION
+        screen = if (now == Screen.DETAIL) Screen.CODES else Screen.CONNECTION
     }
     BackHandler(enabled = current != Screen.CONNECTION, onBack = ::back)
 
@@ -88,7 +116,7 @@ private fun AppNavigation(
 
         Screen.DETAIL -> {
             val code = detailCode ?: return
-            DetailScreen(code, session.info(code), detailPending, onBack = ::back)
+            DetailScreen(code, session.info(code), detailPending, onOpen3D, onBack = ::back)
         }
     }
 }
