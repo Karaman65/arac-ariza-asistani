@@ -36,6 +36,19 @@ class MainActivity : ComponentActivity() {
                 AppNavigation(session, prefs, ::pairedDevices, if (unityAvailable) ::open3D else null)
             }
         }
+        if (savedInstanceState == null) openTest3D(intent)
+    }
+
+    /**
+     * Yalnızca hata ayıklama derlemesinde: `adb shell am start -n <paket>/.MainActivity --es test3d buji_1`
+     * 3D ekranını o parçayla doğrudan açar (Redmi'de FPS ölçümü elle gezinmeden yapılsın diye; Xiaomi
+     * dışarıdan dokunmaya izin vermiyor). `--es gorunum patlatilmis` eklenirse patlatılmış görünümle açılır.
+     * Yayın derlemesinde hiçbir şey yapmaz.
+     */
+    private fun openTest3D(intent: Intent?) {
+        val debuggable = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+        val part = intent?.getStringExtra("test3d")
+        if (debuggable && unityAvailable && !part.isNullOrEmpty()) start3D(part, intent.getStringExtra(EXTRA_VIEW))
     }
 
     override fun onDestroy() {
@@ -49,8 +62,12 @@ class MainActivity : ComponentActivity() {
     }
 
     /** 3D modeli açar; Unity tarafı Intent'teki "parcaId" ile parçayı vurgular. */
-    private fun open3D(partId: String) {
+    private fun open3D(partId: String) = start3D(partId, null)
+
+    /** [view] "patlatilmis" ise Unity patlatılmış görünümle açılır. */
+    private fun start3D(partId: String, view: String?) {
         val intent = Intent().setClassName(this, UNITY_ACTIVITY).putExtra(EXTRA_PART_ID, partId)
+        if (view != null) intent.putExtra(EXTRA_VIEW, view)
         try {
             startActivity(intent)
         } catch (e: ActivityNotFoundException) {
@@ -67,6 +84,7 @@ class MainActivity : ComponentActivity() {
     private companion object {
         const val UNITY_ACTIVITY = "com.unity3d.player.UnityPlayerActivity"
         const val EXTRA_PART_ID = "parcaId"
+        const val EXTRA_VIEW = "gorunum"
     }
 }
 

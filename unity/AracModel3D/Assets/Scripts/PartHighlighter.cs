@@ -22,6 +22,14 @@ public class PartHighlighter : MonoBehaviour
 
     public OrbitCamera orbitCamera;
 
+    /// <summary>Vurgulanan parçanın çevresindeki yumuşak ışıma (kamerada).</summary>
+    public VurguIsimasi glow;
+
+    /// <summary>Patlatılmış görünüm (düğmeyle ayır / topla).</summary>
+    public PatlatilmisGorunum explode;
+
+    private static readonly int PulseId = Shader.PropertyToID("_VurguNabiz");
+
     private readonly Dictionary<string, Renderer[]> parts = new Dictionary<string, Renderer[]>();
     private readonly Dictionary<Renderer, Color> originalColors = new Dictionary<Renderer, Color>();
     private Renderer[] current;
@@ -52,6 +60,9 @@ public class PartHighlighter : MonoBehaviour
         var fromIntent = ReadIntentExtra("parcaId");
         if (!string.IsNullOrEmpty(fromIntent)) Highlight(fromIntent);
         else message = "Parça seçilmedi";
+
+        // İsteğe bağlı: Intent "gorunum" = "patlatilmis" → doğrudan patlatılmış görünümle aç.
+        if (explode != null && ReadIntentExtra("gorunum") == "patlatilmis") explode.Toggle(current);
     }
 
     void Update()
@@ -62,6 +73,7 @@ public class PartHighlighter : MonoBehaviour
         // Vurgulanan parça hafifçe yanıp sönsün; dikkat çeksin.
         if (current == null) return;
         float t = 0.65f + 0.35f * Mathf.Sin(Time.time * 4f);
+        Shader.SetGlobalFloat(PulseId, t); // ışıma da aynı ritimde
         foreach (var r in current)
         {
             var original = originalColors[r];
@@ -87,6 +99,7 @@ public class PartHighlighter : MonoBehaviour
         {
             if (overlayMaterial != null) r.materials = r.materials.Append(overlayMaterial).ToArray();
         }
+        if (glow != null) glow.SetTargets(current);
         if (orbitCamera != null) orbitCamera.Frame(BoundsOf(current), whole: false);
         message = "Vurgulanan parça: " + partId;
     }
@@ -102,6 +115,7 @@ public class PartHighlighter : MonoBehaviour
             r.material.color = originalColors[r];
         }
         current = null;
+        if (glow != null) glow.SetTargets(null);
     }
 
     private static Bounds BoundsOf(IEnumerable<Renderer> renderers)
@@ -122,14 +136,20 @@ public class PartHighlighter : MonoBehaviour
 
     void OnGUI()
     {
-        // Geçici arayüz. Asıl arayüz (Türkçe ad, patlatılmış görünüm) sonraki adımda.
+        // Geçici arayüz. Asıl arayüz (Türkçe ad) sonraki adımda.
         var style = new GUIStyle(GUI.skin.label) { fontSize = Screen.height / 40, wordWrap = true };
         style.normal.textColor = Color.white;
         GUI.Label(new Rect(20, 40, Screen.width - 40, Screen.height / 8f), message, style);
 
         var button = new GUIStyle(GUI.skin.button) { fontSize = Screen.height / 45 };
-        if (GUI.Button(new Rect(20, Screen.height - Screen.height / 10f - 20, Screen.width - 40, Screen.height / 10f),
-                "Uygulamaya dön", button))
+        float h = Screen.height / 10f, y = Screen.height - h - 20f;
+        float w = explode != null ? (Screen.width - 60f) / 2f : Screen.width - 40f;
+        if (explode != null &&
+            GUI.Button(new Rect(20f, y, w, h), explode.Exploded ? "Parçaları topla" : "Parçaları ayır", button))
+        {
+            explode.Toggle(current);
+        }
+        if (GUI.Button(new Rect(Screen.width - 20f - w, y, w, h), "Uygulamaya dön", button))
         {
             CloseUnity();
         }

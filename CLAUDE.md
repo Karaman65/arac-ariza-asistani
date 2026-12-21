@@ -44,12 +44,25 @@ emulator/emulator_baslat.py       ELM327-emulator'ü istenen kodlarla başlatır
 unity/AracModel3D/                Unity 6.3 LTS (6000.3.22f1) projesi, yerleşik render hattı, eski Input Manager
   Assets/Models/arac_modeli.fbx       3d/arac_modeli.fbx'in kopyası (Scale Factor 1, Convert Units açık); 3d/ değişince yeniden kopyala
   Assets/Scripts/PartHighlighter.cs   Intent "parcaId" → ad → altındaki TÜM Renderer'lar (grup parçalar); kırmızı yanıp söner +
-                                      üstten görünen katman (Shaders/VurguUstte, ZTest Always) + kamera parçaya odaklanır; geri = finish()
-  Assets/Scripts/OrbitCamera.cs       hedef çevresinde dönen kamera; tek parmak döndür, iki parmak yakınlaştır, kendiliğinden yavaş döner
-  Assets/Materials/                   kaporta_saydam / cam_saydam (Standard, Fade) FBX malzemelerine remap; vurgu_ustte
-  Assets/Editor/AndroidLibraryExport.cs  Model sahnesini koddan kurar (elle düzenleme yok), dtc_tr.json parcaId'lerini modelde
-                                      denetler, IL2CPP ARM64+x86_64, minSdk 25, Activity girişi; dışa aktarır ve gömme yamaları yapar
-  Assets/Scenes/Model.unity           üretilen sahne: AracModeli (FBX + PartHighlighter), OrbitCamera, gölgesiz ışık
+                                      üstten görünen katman (Shaders/VurguUstte, ZTest Always) + ışıma + kamera parçaya geçer;
+                                      "Parçaları ayır/topla" ve "Uygulamaya dön" düğmeleri; Intent "gorunum"="patlatilmis" → patlatılmış açılır
+  Assets/Scripts/OrbitCamera.cs       hedef çevresinde dönen kamera; tek parmak döndür, iki parmak yakınlaştır; parçaya 0,5 s bekleyip
+                                      1,3 s yumuşak geçiş; dokunma bırakılınca 3 s sonra dönüş yavaşça yeniden başlar; ana ışık (önden)
+                                      ve mavi kenar ışığı (arkadan) kameraya göre döner
+  Assets/Scripts/VurguIsimasi.cs      seçici bloom: yalnızca vurgulanan parça 1/4 çözünürlükte çizilip bulanıklaştırılır (CommandBuffer)
+  Assets/Scripts/PatlatilmisGorunum.cs  FBX "patlatma" × 1,35 (radyatör/fan × 1,25), araç 0,42 m yükselir (Blender önizlemesiyle aynı);
+                                      gövde röntgen hayalete döner; Blender ekseni tekerlerden ölçülür
+  Assets/Scripts/Patlatma.cs          parçanın patlatma vektörü (Blender ekseni); Editor/ParcaOzellikleri.cs FBX'ten okuyup ekler
+  Assets/Shaders/                     Rontgen (kaporta/cam: Fresnel mavi kenar), GradyanArkaPlan (gökyüzü), Zemin (ızgara + ışık havuzu),
+                                      SahteGolge, Isima, VurguUstte
+  Assets/Materials/                   kaporta_saydam / cam_saydam (Rontgen) FBX malzemelerine remap; diğerleri sahne kurulurken koddan
+  Assets/Editor/AndroidLibraryExport.cs  Model sahnesini koddan kurar (elle düzenleme yok; malzeme değerleri de burada), dtc_tr.json
+                                      parcaId'lerini modelde denetler, IL2CPP ARM64+x86_64, minSdk 25, Activity girişi; dışa aktarır ve
+                                      gömme yamaları yapar
+  Assets/Editor/Onizleme.cs           telefona derlemeden sahne görüntüsü: -executeMethod Onizleme.Render -onizleme <klasör>
+                                      (genel, katalizor, buji_1, patlatilmis .png; PartHighlighter çalışmadığı için vurgu/ışıma görünmez)
+  Assets/Scenes/Model.unity           üretilen sahne: AracModeli (FBX + PartHighlighter + PatlatilmisGorunum), OrbitCamera
+                                      (+ VurguIsimasi), iki yönlü ışık, Sahne (zemin + sahte gölgeler)
 unity/export/                     dışa aktarılan Gradle projesi (gitignore; ~230 MB). settings.gradle.kts varsa :unityLibrary'yi ekler
 test_kaydi.csv                    test kayıtları
 3d/                               temsilî benzinli araç modeli (.blend, .glb, .fbx), parcalar.json, üretici betik, önizlemeler
@@ -59,7 +72,7 @@ Proje kullanıcının bilgisayarında `C:\Users\acer\AndroidStudioProjects\arac-
 
 ## Sıradaki iş
 Tamamlananlar (2026-12-16): git origin/main'e bağlandı; `gradlew test` geçiyor; emülatörle uçtan uca test hem Android Studio sanal telefonunda hem Redmi Note 10S'te geçti (`test_kaydi.csv`); bilgi tabanı 30 koda çıktı; arayüz üç ekrana (bağlantı, kod listesi, kod ayrıntısı) ayrıldı; Unity as a Library bağlantı testi geçti (ayrıntı → "3D modelde göster" → Unity ayrı süreçte açılır, parça vurgulanır, geri dönünce OBD bağlantısı korunur).
-3D model Unity'de (2026-12-17): katalizor ve buji_1 vurgusu sanal telefonda ve Redmi'de (2026-12-19) çalışıyor. Redmi FPS ölçümü (SurfaceFlinger, `adb shell dumpsys SurfaceFlinger --latency`): Unity Android'de varsayılan 30'a kilitlediği için `PartHighlighter.Awake`'te `Application.targetFrameRate = 60`; ortalama 58,9 / 58,4 FPS (ilk 3 s hariç), en düşük 1 sn 43 FPS. İlk 2 s Unity açılış ekranı (30 FPS), 3. saniyede ~0,5 s'lik tek takılma var (sebebi henüz ölçülmedi). Sıradaki 3D işi: vurgulama süresi ve takılma için uygulama içi zaman ölçümü, patlatılmış görünüm (FBX'teki `patlatma` özel özelliği), parçanın Türkçe adı (`ad_tr`).
+3D model Unity'de (2026-12-17): katalizor ve buji_1 vurgusu sanal telefonda ve Redmi'de (2026-12-19) çalışıyor. Redmi FPS ölçümü (SurfaceFlinger, `adb shell dumpsys SurfaceFlinger --latency`): Unity Android'de varsayılan 30'a kilitlediği için `PartHighlighter.Awake`'te `Application.targetFrameRate = 60`; ortalama 58,9 / 58,4 FPS (ilk 3 s hariç), en düşük 1 sn 43 FPS. İlk 2 s Unity açılış ekranı (30 FPS), 3. saniyede ~0,5 s'lik tek takılma var (sebebi henüz ölçülmedi). 3D ekranı güzelleştirildi (2026-12-21): röntgen gövde, gradyan arka plan + ızgaralı zemin + sahte gölge, ana + mavi kenar ışığı, parçaya yumuşak kamera geçişi + dokunulmayınca dönüş, vurgu ışıması, patlatılmış görünüm. Her adımdan sonra Redmi'de ölçüldü; son hâl normal 59,8 / 59,6 / 60,0, patlatılmış 60,1 / 59,9 / 60,2 FPS (katalizor / buji_1 / genel), en düşük 1 sn 49. Parçaları ayır/topla düğmesi ve dokunma sonrası dönüş Redmi'de elle denendi, çalışıyor. Sıradaki 3D işi: vurgulama süresi ve takılma için uygulama içi zaman ölçümü, parçanın Türkçe adı (`ad_tr`, FBX'te var; ParcaOzellikleri ile okunabilir).
 1. Adaptör (Vgate iCar Pro V2.1, BT 3.0, eşleşme adı V-LINK, PIN 1234) gelince ödünç bir araçta ilk gerçek test yapılır ve `test_kaydi.csv`'ye işlenir.
 2. Bilgi tabanını 50 koda çıkar.
 
@@ -79,4 +92,5 @@ Tamamlananlar (2026-12-16): git origin/main'e bağlandı; `gradlew test` geçiyo
 - Unity derleme sırası: (1) `"C:/Program Files/Unity/Hub/Editor/6000.3.22f1/Editor/Unity.exe" -batchmode -quit -projectPath unity/AracModel3D -buildTarget Android -executeMethod AndroidLibraryExport.Export -logFile <log>` (lisans Hub üzerinden çalışıyor; birkaç dakika) (2) `gradlew assembleDebug` (unityLibrary'nin C++'ı ilk seferde ~3,5 dk). Dışa aktarılan projeye elle dokunma; gerekli değişiklikleri `AndroidLibraryExport.PatchForEmbedding`'e ekle (yalnızca yama için `-executeMethod AndroidLibraryExport.PatchOnly`).
 - Unity 6.3 dışa aktarması AGP 9.0.0 kullanıyor; bizim AGP 9.1.1 ile sorunsuz. Unity en az API 25 istediği için uygulamanın minSdk'sı 24'ten 25'e çıktı.
 - UnityPlayerActivity `android:process=":Unity"` ile ayrı süreçte: Unity kapanırken kendi sürecini öldürür; aynı süreçte olsa ana uygulama ve OBD bağlantısı da kapanırdı.
+- Redmi'de 3D ölçümü elle gezinmeden: `MainActivity` yalnızca debug derlemede `adb shell am start -n com.karaman.arizaasistani/.MainActivity --es test3d buji_1 [--es gorunum patlatilmis]` ile 3D ekranını doğrudan açar (Xiaomi `input tap`'e ve `run-as ... am start`'a izin vermiyor). FPS: `adb shell dumpsys SurfaceFlinger --latency 'SurfaceView[com.karaman.arizaasistani/com.unity3d.player.UnityPlayerActivity](BLAST)#0'`. Ölçüm sırasında telefonun kilidi açık olmalı.
 - Commit mesajları Türkçe yazılıyor.
