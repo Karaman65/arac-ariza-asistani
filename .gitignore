@@ -41,3 +41,7 @@ unity/AracModel3D/[Bb]uild*/
 unity/AracModel3D/*.csproj
 unity/AracModel3D/*.sln
 unity/export/
+
+# Unity sahnesi kurulurken asıl dosyalardan kopyalanan parça verisi (3d/parcalar.json, dtc_tr.json)
+unity/AracModel3D/Assets/Uretilen/
+unity/AracModel3D/Assets/Uretilen.meta

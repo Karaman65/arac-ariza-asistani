@@ -31,9 +31,22 @@ public class PartHighlighter : MonoBehaviour
     private static readonly int PulseId = Shader.PropertyToID("_VurguNabiz");
 
     private readonly Dictionary<string, Renderer[]> parts = new Dictionary<string, Renderer[]>();
+    private readonly Dictionary<string, Transform> roots = new Dictionary<string, Transform>();
     private readonly Dictionary<Renderer, Color> originalColors = new Dictionary<Renderer, Color>();
     private Renderer[] current;
+    private string currentId;
     private string message = "";
+    private GUIStyle labelStyle, buttonStyle;
+    private int styleHeight;
+
+    /// <summary>Arıza vurgulu parçanın adı (yoksa null).</summary>
+    public string CurrentPartId => currentId;
+
+    /// <summary>Arıza vurgulu parçanın kök nesnesi (yoksa null); alt ağları da onun altında.</summary>
+    public Transform CurrentRoot => currentId != null && roots.TryGetValue(currentId, out var t) ? t : null;
+
+    /// <summary>Ad → altındaki bütün Renderer'lar (grup parçalar dahil); yoksa null.</summary>
+    public Renderer[] RenderersOf(string id) => id != null && parts.TryGetValue(id, out var rs) ? rs : null;
 
     void Awake()
     {
@@ -46,6 +59,7 @@ public class PartHighlighter : MonoBehaviour
             var rs = t.GetComponentsInChildren<Renderer>(true);
             if (rs.Length == 0 || parts.ContainsKey(t.name)) continue;
             parts[t.name] = rs;
+            roots[t.name] = t;
             foreach (var r in rs)
             {
                 if (!originalColors.ContainsKey(r)) originalColors[r] = r.material.color;
@@ -95,6 +109,7 @@ public class PartHighlighter : MonoBehaviour
         }
 
         current = renderers;
+        currentId = partId;
         foreach (var r in current)
         {
             if (overlayMaterial != null) r.materials = r.materials.Append(overlayMaterial).ToArray();
@@ -115,6 +130,7 @@ public class PartHighlighter : MonoBehaviour
             r.material.color = originalColors[r];
         }
         current = null;
+        currentId = null;
         if (glow != null) glow.SetTargets(null);
     }
 
@@ -136,26 +152,31 @@ public class PartHighlighter : MonoBehaviour
 
     void OnGUI()
     {
-        // Geçici arayüz. Asıl arayüz (Türkçe ad) sonraki adımda.
-        var style = new GUIStyle(GUI.skin.label) { fontSize = Screen.height / 40, wordWrap = true };
-        style.normal.textColor = Color.white;
-        GUI.Label(new Rect(20, 40, Screen.width - 40, Screen.height / 8f), message, style);
+        // Stiller bir kez kurulur (her karede yeniden oluşturmak gereksiz bellek ayırır); ekran boyu değişirse yenilenir.
+        if (labelStyle == null || styleHeight != Screen.height)
+        {
+            styleHeight = Screen.height;
+            labelStyle = new GUIStyle(GUI.skin.label) { fontSize = Screen.height / 40, wordWrap = true };
+            labelStyle.normal.textColor = Color.white;
+            buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = Screen.height / 45 };
+        }
+        GUI.Label(new Rect(EkranDuzeni.Margin, 40, Screen.width - 2 * EkranDuzeni.Margin, Screen.height / 8f), message, labelStyle);
 
-        var button = new GUIStyle(GUI.skin.button) { fontSize = Screen.height / 45 };
-        float h = Screen.height / 10f, y = Screen.height - h - 20f;
-        float w = explode != null ? (Screen.width - 60f) / 2f : Screen.width - 40f;
+        var bar = EkranDuzeni.BottomBar;
+        float w = explode != null ? (bar.width - EkranDuzeni.Margin) / 2f : bar.width;
         if (explode != null &&
-            GUI.Button(new Rect(20f, y, w, h), explode.Exploded ? "Parçaları topla" : "Parçaları ayır", button))
+            GUI.Button(new Rect(bar.x, bar.y, w, bar.height), explode.Exploded ? "Parçaları topla" : "Parçaları ayır", buttonStyle))
         {
             explode.Toggle(current);
         }
-        if (GUI.Button(new Rect(Screen.width - 20f - w, y, w, h), "Uygulamaya dön", button))
+        if (GUI.Button(new Rect(bar.xMax - w, bar.y, w, bar.height), "Uygulamaya dön", buttonStyle))
         {
             CloseUnity();
         }
     }
 
-    private static string ReadIntentExtra(string key)
+    /// <summary>Unity'yi açan Intent'teki metin ekstrası (Editor'de null).</summary>
+    public static string ReadIntentExtra(string key)
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
         try

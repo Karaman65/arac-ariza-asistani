@@ -42,13 +42,15 @@ class MainActivity : ComponentActivity() {
     /**
      * Yalnızca hata ayıklama derlemesinde: `adb shell am start -n <paket>/.MainActivity --es test3d buji_1`
      * 3D ekranını o parçayla doğrudan açar (Redmi'de FPS ölçümü elle gezinmeden yapılsın diye; Xiaomi
-     * dışarıdan dokunmaya izin vermiyor). `--es gorunum patlatilmis` eklenirse patlatılmış görünümle açılır.
+     * dışarıdan dokunmaya izin vermiyor). Diğer ekstralar Unity'ye aynen geçer:
+     * `--es gorunum patlatilmis` (patlatılmış görünüm), `--es test_dokun buji_1,aku` (sentetik dokunuş),
+     * `--es test_konum buji_1` (dokunulacak ekran noktasını günlüğe yazar), `--es test_donme 0` (kamera dönmesin).
      * Yayın derlemesinde hiçbir şey yapmaz.
      */
     private fun openTest3D(intent: Intent?) {
         val debuggable = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
         val part = intent?.getStringExtra("test3d")
-        if (debuggable && unityAvailable && !part.isNullOrEmpty()) start3D(part, intent.getStringExtra(EXTRA_VIEW))
+        if (debuggable && unityAvailable && !part.isNullOrEmpty()) start3D(part, intent.extras)
     }
 
     override fun onDestroy() {
@@ -64,10 +66,11 @@ class MainActivity : ComponentActivity() {
     /** 3D modeli açar; Unity tarafı Intent'teki "parcaId" ile parçayı vurgular. */
     private fun open3D(partId: String) = start3D(partId, null)
 
-    /** [view] "patlatilmis" ise Unity patlatılmış görünümle açılır. */
-    private fun start3D(partId: String, view: String?) {
-        val intent = Intent().setClassName(this, UNITY_ACTIVITY).putExtra(EXTRA_PART_ID, partId)
-        if (view != null) intent.putExtra(EXTRA_VIEW, view)
+    /** [testExtras] yalnızca hata ayıklama test kapısından gelir; Unity'ye aynen geçirilir. */
+    private fun start3D(partId: String, testExtras: Bundle?) {
+        val intent = Intent().setClassName(this, UNITY_ACTIVITY)
+        if (testExtras != null) intent.putExtras(testExtras)
+        intent.putExtra(EXTRA_PART_ID, partId)
         try {
             startActivity(intent)
         } catch (e: ActivityNotFoundException) {
@@ -84,7 +87,6 @@ class MainActivity : ComponentActivity() {
     private companion object {
         const val UNITY_ACTIVITY = "com.unity3d.player.UnityPlayerActivity"
         const val EXTRA_PART_ID = "parcaId"
-        const val EXTRA_VIEW = "gorunum"
     }
 }
 

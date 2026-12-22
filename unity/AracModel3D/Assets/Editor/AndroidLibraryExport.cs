@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Xml;
@@ -21,6 +22,20 @@ public static class AndroidLibraryExport
     private const string ExportDir = "../export";
     private const string ModelPath = "Assets/Models/arac_modeli.fbx";
     private const string MaterialDir = "Assets/Materials";
+
+    /// <summary>Parça verisinin kopyası (git'e girmez, elle düzenlenmez; asıl dosyalar repoda, bkz. CopyPartData).</summary>
+    private const string DataDir = "Assets/Uretilen/Resources/Veri";
+    private const string PartsJson = "3d/parcalar.json";
+    private const string CodesJson = "app/src/main/assets/dtc_tr.json";
+
+    /// <summary>Kaporta, camlar, torpido sacı: dokunuş ışını içlerinden geçer (ParcaSecici).</summary>
+    private const int XrayLayer = 8;
+    /// <summary>Opak gövde (koltuk, teker, şasi): öndeyse seçimi engeller, kendisi seçilmez.</summary>
+    private const int BodyLayer = 9;
+    /// <summary>En uzun kenarı bundan kısa alt ağlar (buji, sensör) büyütülmüş kutuyla dokunulur (m).</summary>
+    private const float SmallPart = 0.15f;
+    /// <summary>Küçük parçaların dokunma kutusunda her kenarın en az uzunluğu (m).</summary>
+    private const float MinTapEdge = 0.035f;
 
     /// <summary>
     /// FBX'teki gövde malzemeleri (3d/arac_modeli_olustur.py) → Unity'de "röntgen" karşılıkları (Shaders/Rontgen).
@@ -116,14 +131,18 @@ public static class AndroidLibraryExport
         // Klasik Activity: GameActivity'nin ek bağımlılıkları olmadan gömülür.
         PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+        // Dokunarak seçimdeki MeshCollider verisi derlemede hazırlansın (açılışta hesaplanmasın).
+        PlayerSettings.bakeCollisionMeshes = true;
     }
 
     /// <summary>Model sahnesini koddan kurar (her dışa aktarmada yeniden; elle düzenlenmez).</summary>
     [MenuItem("Araç Arıza/Model sahnesini yeniden kur")]
     public static void BuildModelScene()
     {
+        var partData = CopyPartData();
         AssetDatabase.Refresh();
         ConfigureModelImport();
+        EnsureLayers();
 
         Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
         var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
@@ -173,6 +192,7 @@ public static class AndroidLibraryExport
         // motoru kapatmasın diye Blender önizlemesindeki gibi o da röntgen malzemesiyle çizilir.
         var torpido = model.GetComponentsInChildren<Renderer>(true).FirstOrDefault(r => r.name == "torpido_saci");
         if (torpido != null) torpido.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/kaporta_saydam.mat");
+        SetupPicking(model, partData);
 
         // Patlatılmış görünüm: parçaların "patlatma" vektörü FBX'ten (ParcaOzellikleri) gelir.
         var explode = model.AddComponent<PatlatilmisGorunum>();
@@ -181,6 +201,13 @@ public static class AndroidLibraryExport
         var body = model.GetComponentsInChildren<Transform>(true).First(t => t.name == "govde");
         explode.bodyRenderers = body.GetComponentsInChildren<Renderer>(true);
         highlighter.explode = explode;
+        var picker = model.AddComponent<ParcaSecici>();
+        picker.cam = cam;
+        picker.highlighter = highlighter;
+        picker.explode = explode;
+        picker.glow = glow;
+        picker.partMask = 1 << 0;
+        picker.bodyMask = 1 << BodyLayer;
         Debug.Log($"[AracModel3D] Patlatma: {model.GetComponentsInChildren<Patlatma>(true).Length} parça, " +
                   $"gövde {explode.bodyRenderers.Length} Renderer");
 
@@ -324,6 +351,97 @@ public static class AndroidLibraryExport
         else Debug.LogWarning($"[AracModel3D] Modelde olmayan parcaId: {string.Join(", ", missing)}");
     }
 
+    /// <summary>
+    /// Parça verisinin tek kaynağı repodaki asıl dosyalardır: 3d/parcalar.json (Türkçe ad, sistem) ve
+    /// app/src/main/assets/dtc_tr.json (arıza kodları). Her sahne kurulumunda Assets/Uretilen/Resources/Veri/ altına
+    /// kopyalanır (git'e girmez); ParcaVerisi çalışırken oradan okur. Editor'deki tablo aynı dosyalardan kurulur.
+    /// </summary>
+    private static Dictionary<string, ParcaVerisi.Bilgi> CopyPartData()
+    {
+        string Repo(string rel) => Path.GetFullPath(Path.Combine(Application.dataPath, "../../..", rel));
+        Directory.CreateDirectory(DataDir);
+        File.Copy(Repo(PartsJson), $"{DataDir}/parcalar.json", true);
+        File.Copy(Repo(CodesJson), $"{DataDir}/dtc_tr.json", true);
+        return ParcaVerisi.Build(File.ReadAllText(Repo(PartsJson)), File.ReadAllText(Repo(CodesJson)));
+    }
+
+    /// <summary>Katman adları (ProjectSettings/TagManager.asset): 8 Rontgen, 9 Govde.</summary>
+    private static void EnsureLayers()
+    {
+        var tagManager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+        var layers = tagManager.FindProperty("layers");
+        foreach (var (index, name) in new[] { (XrayLayer, "Rontgen"), (BodyLayer, "Govde") })
+        {
+            var p = layers.GetArrayElementAtIndex(index);
+            if (p.stringValue == name) continue;
+            if (!string.IsNullOrEmpty(p.stringValue)) Debug.LogWarning($"[AracModel3D] Katman {index} '{p.stringValue}' yerine '{name}'");
+            p.stringValue = name;
+        }
+        tagManager.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    /// <summary>
+    /// Dokunarak seçim (ParcaSecici) için katmanlar ve çarpıştırıcılar:
+    ///  - röntgen malzemeli gövde (kaporta, camlar, torpido sacı): Rontgen katmanı, çarpıştırıcı yok; ışın içinden geçer
+    ///  - parcalar.json'daki parçaların alt ağları: Default katmanı; küçükler (en uzun kenarı 15 cm'den kısa: buji,
+    ///    sensör) parmakla tutturulabilsin diye görünenden büyük kutu (her kenar en az 3,5 cm), diğerleri ağın kendisi
+    ///  - geri kalan opak gövde (koltuk, teker, şasi): Govde katmanı, ağın kendisi; öndeyse seçimi engeller
+    /// </summary>
+    private static void SetupPicking(GameObject model, Dictionary<string, ParcaVerisi.Bilgi> partData)
+    {
+        int boxes = 0, meshes = 0, body = 0, xray = 0;
+        var found = new HashSet<string>();
+        foreach (var r in model.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            var mf = r.GetComponent<MeshFilter>();
+            if (mf == null || mf.sharedMesh == null) continue;
+            var go = r.gameObject;
+            if (r.sharedMaterials.Any(m => m != null && m.shader.name == "AracModel3D/Rontgen"))
+            {
+                go.layer = XrayLayer;
+                xray++;
+                continue;
+            }
+            string part = null;
+            for (var t = r.transform; t != null && t != model.transform; t = t.parent)
+            {
+                if (partData.ContainsKey(t.name)) { part = t.name; break; }
+            }
+            if (part == null)
+            {
+                go.layer = BodyLayer;
+                go.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                body++;
+                continue;
+            }
+            found.Add(part);
+            go.layer = 0;
+            var b = mf.sharedMesh.bounds;
+            var s = r.transform.lossyScale;
+            s = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z));
+            var size = Vector3.Scale(b.size, s);
+            if (Mathf.Max(size.x, size.y, size.z) <= SmallPart)
+            {
+                var box = go.AddComponent<BoxCollider>();
+                box.center = b.center;
+                box.size = new Vector3(Grow(b.size.x, s.x), Grow(b.size.y, s.y), Grow(b.size.z, s.z));
+                boxes++;
+            }
+            else
+            {
+                go.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                meshes++;
+            }
+        }
+        var missing = partData.Keys.Where(k => !found.Contains(k)).ToList();
+        Debug.Log($"[AracModel3D] Dokunarak seçim: {found.Count}/{partData.Count} parça ({boxes} büyütülmüş kutu, " +
+                  $"{meshes} ağ), gövde {body}, röntgen {xray}" +
+                  (missing.Count > 0 ? "; kendi ağı olmayan: " + string.Join(", ", missing) : ""));
+    }
+
+    /// <summary>Görünen boyutun %20 fazlası, dünyada en az MinTapEdge (yerel ölçüye çevrilerek).</summary>
+    private static float Grow(float local, float scale) => Mathf.Max(local * 1.2f, MinTapEdge / Mathf.Max(scale, 1e-6f));
+
     /// <summary>İçe aktarma ayarları (3d/README.md): Scale Factor 1, Convert Units açık; gövde malzemeleri röntgen.</summary>
     private static void ConfigureModelImport()
     {
@@ -334,6 +452,9 @@ public static class AndroidLibraryExport
         importer.importCameras = false;
         importer.importLights = false;
         importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+        // Kapalı: MeshCollider'lar derlemede pişiriliyor (bakeCollisionMeshes), çalışırken ağ verisine gerek yok;
+        // açıkken Redmi'de açılış karesi ~0,73 s'den ~1,03 s'ye çıkıyordu.
+        importer.isReadable = false;
 
         Directory.CreateDirectory(MaterialDir);
         var xray = Shader.Find("AracModel3D/Rontgen");

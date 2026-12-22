@@ -31,5 +31,8 @@ Material:
     m_Floats: []
     m_Colors:
     - _Color: {r: 0.9, g: 0.27, b: 0.16, a: 1}
+    - _Color2: {r: 0.33, g: 0.57, b: 0.6, a: 1}
+    - _SecimTon: {r: 0.55, g: 0.95, b: 1, a: 1}
+    - _TonAyar: {r: 0.3, g: 0.9, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
