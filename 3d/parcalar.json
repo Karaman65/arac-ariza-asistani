@@ -273,7 +273,7 @@
       "yakit": "ortak"
     },
     {
-      "parcaId": "egr_borusu.001",
+      "parcaId": "egr_borusu",
       "ad": "EGR borusu",
       "sistem": "egzoz",
       "yakit": "ortak"
@@ -283,6 +283,42 @@
       "ad": "Yakıt buharı (EVAP) kanisteri",
       "sistem": "yakit_sistemi",
       "yakit": "benzin"
+    },
+    {
+      "parcaId": "eksantrik_ayar_valfi",
+      "ad": "Eksantrik ayar (VVT) solenoid valfi",
+      "sistem": "motor",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "triger_kayisi",
+      "ad": "Triger kayışı/zinciri ve dişlileri",
+      "sistem": "motor",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "yag_basinc_sensoru",
+      "ad": "Yağ basınç sensörü (müşürü)",
+      "sistem": "motor",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "alternator",
+      "ad": "Alternatör (şarj dinamosu)",
+      "sistem": "elektrik",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "motor_kontrol_unitesi",
+      "ad": "Motor kontrol ünitesi (ECU)",
+      "sistem": "elektrik",
+      "yakit": "ortak"
+    },
+    {
+      "parcaId": "yakit_pompasi",
+      "ad": "Yakıt pompası (depo içi)",
+      "sistem": "yakit_sistemi",
+      "yakit": "ortak"
     }
   ]
 }

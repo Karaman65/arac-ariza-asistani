@@ -24,21 +24,23 @@ Model bu klasördeki betikle sıfırdan üretildi, dış kaynaklı bir model kul
 arac
 ├── govde          kaporta, camlar, şasi, torpido sacı, tekerlekler, koltuklar, direksiyon, farlar, stoplar
 ├── motor          motor_blogu, karter, silindir_kapagi, supap_kapagi, triger_kapagi, sanziman, hiz_sensoru, aks_sol, aks_sag,
-│                  vuruntu_sensoru, krank_konum_sensoru, eksantrik_konum_sensoru
+│                  vuruntu_sensoru, krank_konum_sensoru, eksantrik_konum_sensoru, eksantrik_ayar_valfi,
+│                  triger_kayisi (triger kapağının içinde; patlatılınca görünür), yag_basinc_sensoru
 ├── atesleme       atesleme_bobini (altında atesleme_bobini_1..4), buji_1..buji_4
 ├── emme           hava_filtresi_kutusu, emme_borusu, maf_sensoru, emme_havasi_sicaklik_sensoru, gaz_kelebegi, emme_manifoldu,
 │                  map_sensoru
 ├── egzoz          egzoz_manifoldu, egzoz_on_boru, oksijen_sensoru_on, katalizor, oksijen_sensoru_arka, egzoz_borusu, susturucu,
 │                  egr_valfi, egr_borusu
 ├── sogutma        radyator, fan, termostat, ust_hortum, alt_hortum, sogutma_suyu_sicaklik_sensoru
-├── elektrik       aku
-└── yakit_sistemi  yakit_deposu, yakit_enjektorleri (altında enjektor_1..4 ve yakit_rayi), evap_kanisteri
+├── elektrik       aku, alternator, motor_kontrol_unitesi
+└── yakit_sistemi  yakit_deposu, yakit_pompasi (depo içinde), yakit_enjektorleri (altında enjektor_1..4 ve yakit_rayi),
+│                  evap_kanisteri
 ```
 
 - **Ad kuralı:** `dtc_tr.json`'daki her `parcaId` modelde bir nesnenin adıdır. Unity'de `transform.Find` ya da ada göre
   arama ile bulunur. Vurgulama için o nesnenin altındaki bütün `Renderer`'lara uygulanır.
-  Bilgi tabanındaki 30 kodun gösterdiği 25 parçanın hepsi modelde var (toplam 47 adlandırılmış parça).
-  Bu, dışa aktarılan `.glb` yeniden açılarak kontrol edildi. Bilgi tabanına yeni kod eklenince yeni `parcaId`'nin
+  Bilgi tabanındaki 50 kodun gösterdiği 36 parçanın hepsi modelde var (toplam 53 adlandırılmış parça).
+  Bu, dışa aktarılan `.fbx` yeniden açılarak kontrol edildi. Bilgi tabanına yeni kod eklenince yeni `parcaId`'nin
   modelde olup olmadığına bakılmalı; yoksa betiğe eklenir.
 - **Ek bilgiler** (her parçada, glTF `extras` / FBX özel özellik):
   `ad_tr` (Türkçe ad), `sistem`, `yakit` (`benzin` / `dizel` / `ortak`), `patlatma` (patlatılmış görünümde kayma vektörü).

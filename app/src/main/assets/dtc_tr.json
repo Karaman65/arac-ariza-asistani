@@ -1,5 +1,45 @@
 [
   {
+    "kod": "P0010",
+    "baslik": "'A' eksantrik mili konum ayar mekanizması devresi arızası (Sıra 1)",
+    "sistem": "Supap zamanlaması",
+    "parcaId": "eksantrik_ayar_valfi",
+    "aciklama": "Eksantrik milinin zamanlamasını motor devrine göre değiştiren (değişken supap zamanlaması, VVT) solenoid valfin elektrik devresinde sorun var. Bu ayar yapılamadığında rölantide düzensizlik, güç kaybı ve yakıt tüketiminde artış görülebilir.",
+    "olasiNedenler": ["Arızalı eksantrik ayar (VVT) solenoid valfi", "Kablo veya soket sorunu"],
+    "aciliyet": "orta",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0011",
+    "baslik": "'A' eksantrik mili konumu: zamanlama fazla avans veya sistem performansı (Sıra 1)",
+    "sistem": "Supap zamanlaması",
+    "parcaId": "eksantrik_ayar_valfi",
+    "aciklama": "Motor kontrol ünitesinin istediği eksantrik zamanlaması ile ölçülen zamanlama uyuşmuyor; eksantrik beklenenden ileride. Çoğu araçta bu sistem motor yağı basıncıyla çalıştığı için yağın seviyesi ve durumu önemlidir. Rölantide düzensizlik ve güç kaybı görülebilir.",
+    "olasiNedenler": ["Düşük motor yağı seviyesi veya eskimiş/yanlış yağ", "Arızalı ya da tıkanmış eksantrik ayar (VVT) solenoid valfi", "Eksantrik ayar dişlisi arızası", "Triger zinciri/kayışı sorunu"],
+    "aciliyet": "orta",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0016",
+    "baslik": "Krank mili konumu ile eksantrik mili konumu uyumsuz (Sıra 1, Sensör A)",
+    "sistem": "Supap zamanlaması",
+    "parcaId": "triger_kayisi",
+    "aciklama": "Krank mili ve eksantrik mili sensörlerinden gelen sinyaller birbiriyle uyuşmuyor; motorun supap zamanlaması beklenenden farklı. Sık görülen sebeplerden biri uzamış ya da diş atlamış triger zinciri/kayışıdır. Bazı motorlarda zamanlama çok kayarsa supaplar zarar görebilir; aracı uzun süre kullanmadan kontrol ettirin.",
+    "olasiNedenler": ["Uzamış veya diş atlamış triger zinciri/kayışı", "Eksantrik ayar (VVT) sistemi arızası", "Krank veya eksantrik mili konum sensörü arızası", "Düşük motor yağı seviyesi veya basıncı"],
+    "aciliyet": "yuksek",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0100",
+    "baslik": "Hava akış (MAF) sensörü devresi arızası",
+    "sistem": "Hava emiş sistemi",
+    "parcaId": "maf_sensoru",
+    "aciklama": "Motora giren hava miktarını ölçen sensörün devresinde bir arıza algılandı. Motor kontrol ünitesi hava miktarını doğru bilemediği için motor düzensiz çalışabilir; güç kaybı ve yakıt tüketiminde artış görülebilir.",
+    "olasiNedenler": ["Arızalı veya kirli MAF sensörü", "Soket gevşekliği, kablo kopukluğu veya kısa devre"],
+    "aciliyet": "orta",
+    "dogrulandi": false
+  },
+  {
     "kod": "P0101",
     "baslik": "Hava akış (MAF) sensörü devresi aralık/performans sorunu",
     "sistem": "Hava emiş sistemi",
@@ -30,6 +70,26 @@
     "dogrulandi": false
   },
   {
+    "kod": "P0107",
+    "baslik": "Emme manifoldu mutlak basınç (MAP) / barometrik basınç devresi düşük giriş",
+    "sistem": "Hava emiş sistemi",
+    "parcaId": "map_sensoru",
+    "aciklama": "Emme manifoldundaki basıncı ölçen sensörden beklenenden düşük bir sinyal geliyor. Bu genellikle sensörün veya devresinin sorunudur. Motor yakıt ve ateşleme ayarını bu ölçüme göre yaptığı için performans etkilenebilir.",
+    "olasiNedenler": ["MAP sensörü arızası", "Soket gevşekliği, kablo kopukluğu veya sensör beslemesinde sorun"],
+    "aciliyet": "orta",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0112",
+    "baslik": "Emme havası sıcaklık sensörü devresi düşük giriş",
+    "sistem": "Hava emiş sistemi",
+    "parcaId": "emme_havasi_sicaklik_sensoru",
+    "aciklama": "Motora giren havanın sıcaklığını ölçen sensörden beklenenden düşük bir sinyal geliyor. Bu genellikle sensörde veya kablosunda kısa devre olduğunu gösterir.",
+    "olasiNedenler": ["Sensör arızası", "Kablolarda kısa devre veya soket sorunu"],
+    "aciliyet": "dusuk",
+    "dogrulandi": false
+  },
+  {
     "kod": "P0113",
     "baslik": "Emme havası sıcaklık sensörü devresi yüksek giriş",
     "sistem": "Hava emiş sistemi",
@@ -37,6 +97,16 @@
     "aciklama": "Motora giren havanın sıcaklığını ölçen sensörden beklenenden yüksek bir sinyal geliyor. Bu genellikle sensörün veya kablosunun bağlantı sorunudur.",
     "olasiNedenler": ["Sensör arızası", "Soket gevşekliği veya kablo kopukluğu"],
     "aciliyet": "dusuk",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0117",
+    "baslik": "Motor soğutma suyu sıcaklık sensörü devresi düşük giriş",
+    "sistem": "Soğutma sistemi",
+    "parcaId": "sogutma_suyu_sicaklik_sensoru",
+    "aciklama": "Soğutma suyunun sıcaklığını ölçen sensörden beklenenden düşük bir sinyal geliyor. Bu genellikle sensörde veya kablosunda kısa devre olduğunu gösterir. Motor kontrol ünitesi motorun sıcaklığını doğru bilemediği için yakıt ayarı, fanın çalışması ve sıcaklık göstergesi etkilenebilir.",
+    "olasiNedenler": ["Sensör arızası", "Kablolarda kısa devre veya soket sorunu"],
+    "aciliyet": "orta",
     "dogrulandi": false
   },
   {
@@ -56,6 +126,16 @@
     "parcaId": "gaz_kelebegi",
     "aciklama": "Gaz kelebeğinin ne kadar açık olduğunu bildiren sensörden beklenenden düşük bir sinyal geliyor. Motor güvenlik için güç kısıtlamalı moda geçebilir; gaz tepkisi ve rölanti etkilenebilir.",
     "olasiNedenler": ["Sensör arızası", "Kablo veya soket sorunu (kopukluk ya da kısa devre)"],
+    "aciliyet": "orta",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0125",
+    "baslik": "Kapalı döngü yakıt kontrolü için soğutma suyu sıcaklığı yetersiz",
+    "sistem": "Soğutma sistemi",
+    "parcaId": "termostat",
+    "aciklama": "Motor, yakıt-hava karışımını oksijen sensörüne göre ayarlamaya başlayacağı sıcaklığa beklenen sürede ulaşamıyor. Bu süre boyunca motor daha fazla yakıt harcar. Termostatın açık kalması sık görülen bir sebeptir.",
+    "olasiNedenler": ["Açık kalmış termostat", "Soğutma suyu sıcaklık sensörü arızası", "Düşük soğutma suyu seviyesi"],
     "aciliyet": "orta",
     "dogrulandi": false
   },
@@ -80,6 +160,16 @@
     "dogrulandi": false
   },
   {
+    "kod": "P0131",
+    "baslik": "Oksijen sensörü devresi düşük voltaj (Sıra 1, Sensör 1)",
+    "sistem": "Egzoz ve emisyon",
+    "parcaId": "oksijen_sensoru_on",
+    "aciklama": "Katalizörden önceki oksijen (lambda) sensörünün voltajı beklenenden uzun süre düşük kalıyor. Bu, sensör arızasını ya da gerçekten fakir (havası fazla) bir karışımı gösterebilir. Motor yakıt-hava karışımını doğru ayarlayamayabilir.",
+    "olasiNedenler": ["Arızalı oksijen sensörü", "Kablo veya soket sorunu", "Sensör önünde egzoz kaçağı", "Emme hattında hava kaçağı"],
+    "aciliyet": "orta",
+    "dogrulandi": false
+  },
+  {
     "kod": "P0133",
     "baslik": "Oksijen sensörü devresi yavaş tepki (Sıra 1, Sensör 1)",
     "sistem": "Egzoz ve emisyon",
@@ -97,6 +187,16 @@
     "aciklama": "Katalizörden önceki oksijen sensörünü hızla çalışma sıcaklığına getiren ısıtıcının devresinde sorun var. Sensör özellikle motor soğukken geç devreye girer; emisyon ve yakıt tüketimi etkilenebilir.",
     "olasiNedenler": ["Sensörün içindeki ısıtıcı elemanın arızası", "Isıtıcı sigortası, kablo veya soket sorunu"],
     "aciliyet": "orta",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0136",
+    "baslik": "Oksijen sensörü devresi arızası (Sıra 1, Sensör 2)",
+    "sistem": "Egzoz ve emisyon",
+    "parcaId": "oksijen_sensoru_arka",
+    "aciklama": "Katalizörden sonraki oksijen sensöründen gelen sinyal beklenen sınırlar içinde değil ya da hiç sinyal gelmiyor. Bu sensör katalizörün ne kadar iyi çalıştığını izlemek için kullanılır; sürüşü genellikle etkilemez.",
+    "olasiNedenler": ["Arızalı oksijen sensörü", "Kablo veya soket sorunu", "Sensör çevresinde egzoz kaçağı"],
+    "aciliyet": "dusuk",
     "dogrulandi": false
   },
   {
@@ -136,6 +236,56 @@
     "parcaId": "enjektor_1",
     "aciklama": "1. silindirin yakıt enjektörünün elektrik devresinde sorun var. Bu silindire yeterli yakıt gitmeyebilir; tekleme ve güç kaybı görülebilir.",
     "olasiNedenler": ["Enjektör arızası", "Kablo veya soket sorunu"],
+    "aciliyet": "yuksek",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0202",
+    "baslik": "Enjektör devresi / açık devre (2. silindir)",
+    "sistem": "Yakıt ve hava karışımı",
+    "parcaId": "enjektor_2",
+    "aciklama": "2. silindirin yakıt enjektörünün elektrik devresinde sorun var. Bu silindire yeterli yakıt gitmeyebilir; tekleme ve güç kaybı görülebilir.",
+    "olasiNedenler": ["Enjektör arızası", "Kablo veya soket sorunu"],
+    "aciliyet": "yuksek",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0203",
+    "baslik": "Enjektör devresi / açık devre (3. silindir)",
+    "sistem": "Yakıt ve hava karışımı",
+    "parcaId": "enjektor_3",
+    "aciklama": "3. silindirin yakıt enjektörünün elektrik devresinde sorun var. Bu silindire yeterli yakıt gitmeyebilir; tekleme ve güç kaybı görülebilir.",
+    "olasiNedenler": ["Enjektör arızası", "Kablo veya soket sorunu"],
+    "aciliyet": "yuksek",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0204",
+    "baslik": "Enjektör devresi / açık devre (4. silindir)",
+    "sistem": "Yakıt ve hava karışımı",
+    "parcaId": "enjektor_4",
+    "aciklama": "4. silindirin yakıt enjektörünün elektrik devresinde sorun var. Bu silindire yeterli yakıt gitmeyebilir; tekleme ve güç kaybı görülebilir.",
+    "olasiNedenler": ["Enjektör arızası", "Kablo veya soket sorunu"],
+    "aciliyet": "yuksek",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0217",
+    "baslik": "Motor soğutma suyu aşırı sıcaklık durumu",
+    "sistem": "Soğutma sistemi",
+    "parcaId": "radyator",
+    "aciklama": "Soğutma suyunun sıcaklığı güvenli sınırın üstüne çıktı; motor aşırı ısınıyor. Aşırı ısınmış motorla devam etmek silindir kapağı contasına ve motora ciddi zarar verebilir. Güvenli bir yerde durup motoru kapatın; motor sıcakken radyatör veya genleşme kabı kapağını açmayın.",
+    "olasiNedenler": ["Düşük soğutma suyu seviyesi veya kaçak", "Kapalı kalmış termostat", "Çalışmayan radyatör fanı", "Tıkalı radyatör", "Devirdaim pompası arızası"],
+    "aciliyet": "yuksek",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0230",
+    "baslik": "Yakıt pompası birincil devresi arızası",
+    "sistem": "Yakıt ve hava karışımı",
+    "parcaId": "yakit_pompasi",
+    "aciklama": "Yakıt pompasını çalıştıran elektrik devresinde sorun var. Pompa yeterince çalışmazsa motor zor çalışabilir, sürüş sırasında stop edebilir veya hiç çalışmayabilir.",
+    "olasiNedenler": ["Yakıt pompası rölesi veya sigortası arızası", "Kablo veya soket sorunu", "Yakıt pompası arızası"],
     "aciliyet": "yuksek",
     "dogrulandi": false
   },
@@ -220,6 +370,16 @@
     "dogrulandi": false
   },
   {
+    "kod": "P0351",
+    "baslik": "Ateşleme bobini A birincil/ikincil devresi arızası",
+    "sistem": "Ateşleme sistemi",
+    "parcaId": "atesleme_bobini",
+    "aciklama": "Ateşleme bobinlerinden birinin (A bobini; hangi silindire ait olduğu araca göre değişir) devresinde sorun var. Bu silindirde kıvılcım oluşmayabilir; tekleme, sarsıntı ve güç kaybı görülebilir. Uzun süre böyle kullanmak katalizöre zarar verebilir.",
+    "olasiNedenler": ["Arızalı ateşleme bobini", "Kablo veya soket sorunu"],
+    "aciliyet": "yuksek",
+    "dogrulandi": false
+  },
+  {
     "kod": "P0401",
     "baslik": "Egzoz gazı geri dönüşümü (EGR) akışı yetersiz",
     "sistem": "Egzoz ve emisyon",
@@ -260,6 +420,16 @@
     "dogrulandi": false
   },
   {
+    "kod": "P0480",
+    "baslik": "Soğutma fanı 1 kontrol devresi arızası",
+    "sistem": "Soğutma sistemi",
+    "parcaId": "fan",
+    "aciklama": "Radyatör fanını çalıştıran devrede sorun var. Fan gerektiğinde çalışmazsa motor özellikle trafikte ve yavaş giderken aşırı ısınabilir. Sıcaklık göstergesini izleyin; yükselirse durup motoru kapatın.",
+    "olasiNedenler": ["Fan rölesi veya sigortası arızası", "Fan motoru arızası", "Kablo veya soket sorunu"],
+    "aciliyet": "orta",
+    "dogrulandi": false
+  },
+  {
     "kod": "P0500",
     "baslik": "Araç hız sensörü arızası",
     "sistem": "Aktarma organları",
@@ -280,12 +450,42 @@
     "dogrulandi": false
   },
   {
+    "kod": "P0520",
+    "baslik": "Motor yağ basınç sensörü/müşürü devresi arızası",
+    "sistem": "Motor yağlama",
+    "parcaId": "yag_basinc_sensoru",
+    "aciklama": "Motor yağı basıncını bildiren sensörün (müşürün) devresinde sorun var; bu durumda yağ basıncı uyarısına güvenilemez. Önce motor yağı seviyesini kontrol edin. Yağ basıncı gerçekten düşükse motor kısa sürede ağır hasar görebilir.",
+    "olasiNedenler": ["Yağ basınç sensörü (müşürü) arızası", "Kablo veya soket sorunu", "Düşük motor yağı seviyesi veya basıncı"],
+    "aciliyet": "yuksek",
+    "dogrulandi": false
+  },
+  {
     "kod": "P0562",
     "baslik": "Sistem voltajı düşük",
     "sistem": "Şarj sistemi",
     "parcaId": "aku",
     "aciklama": "Aracın elektrik sistemindeki voltaj normalin altında. Akü zayıflamış olabilir ya da şarj sistemi aküyü yeterince doldurmuyor olabilir.",
     "olasiNedenler": ["Zayıf akü", "Alternatör (şarj dinamosu) arızası", "Gevşek veya oksitlenmiş akü kutup başı"],
+    "aciliyet": "orta",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0606",
+    "baslik": "Kontrol modülü işlemci arızası",
+    "sistem": "Motor kontrol ünitesi",
+    "parcaId": "motor_kontrol_unitesi",
+    "aciklama": "Motor kontrol ünitesi (ECU) kendi iç denetiminde bir işlemci hatası buldu. Belirtiler araca göre değişir: arıza lambası dışında belirti olmayabilir, motor düzensiz çalışabilir ya da güç kaybı görülebilir. Düşük akü voltajı veya kötü şase bağlantısı da bu kodu tetikleyebildiği için ünite değiştirilmeden önce bunlar kontrol edilmelidir.",
+    "olasiNedenler": ["Motor kontrol ünitesi iç arızası", "Düşük akü voltajı veya kötü şase bağlantısı", "Ünite yazılımı sorunu"],
+    "aciliyet": "orta",
+    "dogrulandi": false
+  },
+  {
+    "kod": "P0620",
+    "baslik": "Alternatör (jeneratör) kontrol devresi arızası",
+    "sistem": "Şarj sistemi",
+    "parcaId": "alternator",
+    "aciklama": "Motor kontrol ünitesinin alternatörün şarj çıkışını yönettiği devrede sorun var. Akü yeterince şarj olmayabilir; uzun sürüşlerde akü boşalıp araç durabilir. Şarj (akü) uyarı lambası da yanabilir.",
+    "olasiNedenler": ["Alternatör veya voltaj regülatörü arızası", "Kablo veya soket sorunu", "Motor kontrol ünitesi sorunu"],
     "aciliyet": "orta",
     "dogrulandi": false
   },

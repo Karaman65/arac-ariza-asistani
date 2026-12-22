@@ -569,7 +569,8 @@ egr_g = silindir("egr_valfi_govde", 0.03, 0.05, (1.07, ME_Y + 0.32, 0.665), "Z",
 egr_a = kutu("egr_valfi_aktuator", (0.05, 0.05, 0.03), (1.07, ME_Y + 0.32, 0.705), M["kapak"], pah=0.005)
 egr_valfi = grup("egr_valfi", [egr_g, egr_a])
 parca(egr_valfi, "EGR valfi", "egzoz", patlatma=(-0.10, 0.22, 0.30), ust=SISTEM["egzoz"])
-egr_borusu = boru("egr_borusu", [(MX + 0.23, ME_Y + 0.05, kolektor_z), (MX + 0.22, ME_Y + 0.32, 0.60),
+# İç boru "egr_borusu_hat": grup "egr_borusu" adını alabilsin (aynı ad Blender'da .001 olurdu).
+egr_borusu = boru("egr_borusu_hat", [(MX + 0.23, ME_Y + 0.05, kolektor_z), (MX + 0.22, ME_Y + 0.32, 0.60),
                                   (MX + 0.02, ME_Y + 0.34, 0.70), (1.10, ME_Y + 0.32, 0.665)], 0.012, M["egzoz"])
 egr_emme = boru("egr_emme_baglantisi", [(1.045, ME_Y + 0.32, 0.665), (0.98, ME_Y + 0.29, 0.73),
                                          (0.93, ME_Y + 0.29, 0.76)], 0.012, M["egzoz"])
@@ -581,6 +582,84 @@ evap_h = boru("evap_kanisteri_hortum", [(-0.745, -0.50, 0.15), (-0.80, -0.44, 0.
 evap = grup("evap_kanisteri", [evap_g, evap_h])
 parca(evap, "Yakıt buharı (EVAP) kanisteri", "yakit_sistemi", "benzin", patlatma=(0, -0.15, -0.15),
       ust=SISTEM["yakit_sistemi"])
+
+# ---------------------------------------------------------------------------
+# BİLGİ TABANI 50 KOD İÇİN EK PARÇALAR
+# ---------------------------------------------------------------------------
+# Eksantrik ayar (VVT) solenoid valfi: silindir kapağının emme tarafında, triger ucuna yakın (P0010, P0011)
+vvt_g = silindir("eksantrik_ayar_valfi_govde", 0.014, 0.05, (1.035, ME_Y - 0.265, 0.605), "X", M["motor"], 24, pah=0.003)
+vvt_f = kutu("eksantrik_ayar_valfi_flans", (0.008, 0.04, 0.035), (1.056, ME_Y - 0.265, 0.605), M["motor"], pah=0.003)
+vvt_s = kutu("eksantrik_ayar_valfi_soket", (0.022, 0.022, 0.02), (1.002, ME_Y - 0.265, 0.605), M["atesleme"], pah=0.003)
+vvt = grup("eksantrik_ayar_valfi", [vvt_g, vvt_f, vvt_s])
+parca(vvt, "Eksantrik ayar (VVT) solenoid valfi", "motor", patlatma=(-0.25, -0.05, 0.10), ust=SISTEM["motor"])
+
+
+def _kasnak_cevresi(merkezler, pay, adim=48):
+    """X-Z düzlemindeki kasnakları saran kayışın yolu (dış bükey zarf), kapalı nokta listesi."""
+    pts = []
+    for (cx, cz, r) in merkezler:
+        for i in range(adim):
+            a = 2 * math.pi * i / adim
+            pts.append((cx + (r + pay) * math.cos(a), cz + (r + pay) * math.sin(a)))
+    pts = sorted(set(pts))
+
+    def capraz(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    alt, ust = [], []
+    for p in pts:
+        while len(alt) >= 2 and capraz(alt[-2], alt[-1], p) <= 0:
+            alt.pop()
+        alt.append(p)
+    for p in reversed(pts):
+        while len(ust) >= 2 and capraz(ust[-2], ust[-1], p) <= 0:
+            ust.pop()
+        ust.append(p)
+    zarf = alt[:-1] + ust[:-1]
+    return zarf + [zarf[0]]
+
+
+# Triger kayışı/zinciri ve dişlileri: triger kapağının içinde; kapak patlatılınca görünür (P0016)
+TY = ME_Y - 0.30
+KASNAKLAR = [(MX, 0.31, 0.045), (MX - 0.065, 0.62, 0.05), (MX + 0.065, 0.62, 0.05)]
+kayis = boru("triger_kayisi_kayis", [(x, TY, z) for x, z in _kasnak_cevresi(KASNAKLAR, 0.006)], 0.006,
+             M["atesleme"], yumusak=False)
+disliler = [silindir(f"triger_kayisi_disli_{i}", r, 0.016, (x, TY, z), "Y", M["dokum"], 32)
+            for i, (x, z, r) in enumerate(KASNAKLAR, start=1)]
+triger_kayisi = grup("triger_kayisi", [kayis] + disliler)
+parca(triger_kayisi, "Triger kayışı/zinciri ve dişlileri", "motor", patlatma=(0, -0.12, 0), ust=SISTEM["motor"])
+
+# Yağ basınç sensörü (müşürü): motor bloğunun ön yüzünde (P0520)
+ybs_a = silindir("yag_basinc_sensoru_somun", 0.014, 0.012, (1.362, ME_Y + 0.08, 0.33), "X", M["motor"], 6)
+ybs_g = silindir("yag_basinc_sensoru_govde", 0.011, 0.035, (1.385, ME_Y + 0.08, 0.33), "X", M["sensor"], 16)
+ybs_s = kutu("yag_basinc_sensoru_soket", (0.014, 0.018, 0.016), (1.409, ME_Y + 0.08, 0.33), M["atesleme"])
+yag_basinc = grup("yag_basinc_sensoru", [ybs_a, ybs_g, ybs_s])
+parca(yag_basinc, "Yağ basınç sensörü (müşürü)", "motor", patlatma=(0.30, 0.05, -0.05), ust=SISTEM["motor"])
+
+# Alternatör (şarj dinamosu): bloğun emme tarafında altta, kasnağı triger ucunda (P0620)
+ALT = Vector((0.97, ME_Y - 0.24, 0.33))
+alt_govde = silindir("alternator_govde", 0.058, 0.11, tuple(ALT), "Y", M["motor"], 40, pah=0.008)
+alt_nervur = [silindir(f"alternator_nervur_{i}", 0.061, 0.006, (ALT.x, ALT.y + dy, ALT.z), "Y", M["motor"], 40)
+              for i, dy in enumerate((-0.03, 0.0, 0.03), start=1)]
+alt_kasnak = silindir("alternator_kasnak", 0.028, 0.02, (ALT.x, ALT.y - 0.065, ALT.z), "Y", M["dokum"], 32, pah=0.003)
+alt_uc = kutu("alternator_baglanti_ucu", (0.025, 0.025, 0.02), (ALT.x - 0.035, ALT.y + 0.03, ALT.z + 0.055),
+              M["atesleme"], pah=0.003)
+alternator = grup("alternator", [alt_govde] + alt_nervur + [alt_kasnak, alt_uc])
+parca(alternator, "Alternatör (şarj dinamosu)", "elektrik", patlatma=(-0.22, -0.08, -0.06), ust=SISTEM["elektrik"])
+
+# Motor kontrol ünitesi (ECU): motor bölmesinde torpido sacının önünde (P0606)
+ecu_g = kutu("motor_kontrol_unitesi_govde", (0.035, 0.20, 0.15), (0.82, 0.45, 0.58), M["motor"], pah=0.006)
+ecu_n = [kutu(f"motor_kontrol_unitesi_nervur_{i}", (0.012, 0.18, 0.006), (0.843, 0.45, 0.53 + 0.025 * i),
+              M["motor"]) for i in range(5)]
+ecu_s = kutu("motor_kontrol_unitesi_soket", (0.03, 0.09, 0.03), (0.82, 0.45, 0.67), M["atesleme"], pah=0.004)
+ecu = grup("motor_kontrol_unitesi", [ecu_g] + ecu_n + [ecu_s])
+parca(ecu, "Motor kontrol ünitesi (ECU)", "elektrik", patlatma=(-0.05, 0.25, 0.30), ust=SISTEM["elektrik"])
+
+# Yakıt pompası: depo içinde, flanşı deponun üstünde; patlatılınca depodan çıkar (P0230)
+yp_g = silindir("yakit_pompasi_govde", 0.035, 0.12, (-0.85, -0.25, 0.145), "Z", M["atesleme"], 32, pah=0.004)
+yp_f = silindir("yakit_pompasi_flans", 0.055, 0.010, (-0.85, -0.25, 0.214), "Z", M["motor"], 40)
+yp_s = kutu("yakit_pompasi_soket", (0.025, 0.02, 0.004), (-0.83, -0.25, 0.2165), M["sensor"])
+yakit_pompasi = grup("yakit_pompasi", [yp_g, yp_f, yp_s])
+parca(yakit_pompasi, "Yakıt pompası (depo içi)", "yakit_sistemi", patlatma=(0, 0, -0.04), ust=SISTEM["yakit_sistemi"])
 
 bpy.context.view_layer.update()
 

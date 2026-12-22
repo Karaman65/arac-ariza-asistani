@@ -23,8 +23,8 @@ class DtcRepositoryTest {
     private fun entries() = (0 until raw.length()).map { raw.getJSONObject(it) }
 
     @Test
-    fun enAz30Kod_veTekrarYok() {
-        assertTrue("Bilgi tabanında en az 30 kod olmalı, ${raw.length()} var", raw.length() >= 30)
+    fun enAz50Kod_veTekrarYok() {
+        assertTrue("Bilgi tabanında en az 50 kod olmalı (rapordaki asgari kapsam), ${raw.length()} var", raw.length() >= 50)
         // Aynı kod iki kez yazılırsa associateBy biri ezer, sayı düşer.
         assertEquals("Tekrarlanan kod var", raw.length(), repo.size)
     }
