@@ -34,7 +34,13 @@ public class ParcaSecici : MonoBehaviour
     /// <summary>Dokunuşun en çok kayabileceği mesafe (dp; Android'in sürükleme eşiği 8 dp).</summary>
     public float tapSlopDp = 12f;
 
-    private const string Note = "Parçanın tam konumu araca göre değişebilir.";
+    /// <summary>
+    /// "Arızayı bul" oyunu açıksa (yoksa null): dokunulan parça oyuna bildirilir, ışıma kalır ama bilgi kartı çizilmez
+    /// (karttaki ilgili kodlar cevabı ele verir); oyunun kartına ve düğmelerine düşen dokunuşlar seçim sayılmaz.
+    /// </summary>
+    private ArizayiBul game;
+
+    public const string Note = "Parçanın tam konumu araca göre değişebilir.";
 
     private readonly RaycastHit[] hits = new RaycastHit[64];
     private string selected;
@@ -56,6 +62,16 @@ public class ParcaSecici : MonoBehaviour
 
     /// <summary>Seçili parçanın adı (yoksa null).</summary>
     public string SelectedId => selected;
+
+    /// <summary>
+    /// Oyun başlıyor. Yanlış dokunuş hak düşürdüğü için küçük parçaların kapalı duran kendi ağları da açılır: büyütülmüş
+    /// kutular komşuya taştığından bujinin görünen yüzeyinin ~%30'u "bobin" sayılıyordu (Pick, FirstDrawn).
+    /// </summary>
+    public void StartGame(ArizayiBul owner)
+    {
+        game = owner;
+        foreach (var c in highlighter.GetComponentsInChildren<MeshCollider>(true)) c.enabled = true;
+    }
 
     void Awake()
     {
@@ -131,7 +147,7 @@ public class ParcaSecici : MonoBehaviour
         yield return null;
         if (glow != null && highlighter != null)
             yield return glow.Warmup(ParcaVerisi.All.SelectMany(b => highlighter.RenderersOf(b.Id) ?? new Renderer[0])
-                .Where(r => r != null).Distinct().ToArray());
+                .Where(r => r != null).Distinct().ToArray(), game != null ? highlighter.overlayMaterial : null);
     }
 
     void Update()
@@ -186,16 +202,14 @@ public class ParcaSecici : MonoBehaviour
         var id = Pick(screen);
         if (id == null) Deselect();
         else Select(id);
+        if (game != null) game.OnPartTapped(id);
     }
 
     /// <summary>Ekran noktasının altındaki seçilebilir parça (yoksa null).</summary>
     public string Pick(Vector2 screen)
     {
         if (cam == null) return null;
-        Physics.SyncTransforms();
-        var ray = cam.ScreenPointToRay(screen);
-        int mask = partMask | (explode != null && explode.Exploded ? 0 : (int)bodyMask);
-        int n = Physics.RaycastNonAlloc(ray, hits, 200f, mask, QueryTriggerInteraction.Ignore);
+        int n = Cast(cam.ScreenPointToRay(screen));
         if (n == 0) return null;
 
         var fault = highlighter != null ? highlighter.CurrentRoot : null;
@@ -207,8 +221,39 @@ public class ParcaSecici : MonoBehaviour
                 && (nearestFault < 0 || hits[i].distance < hits[nearestFault].distance)) nearestFault = i;
         }
         // Arıza vurgulu parça üstten çizilir: ışın onun içinden geçiyorsa kullanıcının gördüğü odur.
-        return PartOf(hits[nearestFault >= 0 ? nearestFault : nearest].collider.transform);
+        if (nearestFault >= 0) return PartOf(hits[nearestFault].collider.transform);
+        if (game != null)
+        {
+            // Oyunda çizilen küçük parça, önündeki komşunun büyütülmüş kutusundan önce gelir.
+            var drawn = FirstDrawn(n);
+            if (drawn != null && drawn.GetComponent<BoxCollider>() != null) return PartOf(drawn);
+        }
+        return PartOf(hits[nearest].collider.transform);
     }
+
+    private int Cast(Ray ray)
+    {
+        Physics.SyncTransforms();
+        int mask = partMask | (explode != null && explode.Exploded ? 0 : (int)bodyMask);
+        return Physics.RaycastNonAlloc(ray, hits, 200f, mask, QueryTriggerInteraction.Ignore);
+    }
+
+    /// <summary>
+    /// Son ışının çizilen bir ağa ilk değdiği nesne (büyütülmüş dokunma kutuları sayılmaz); yoksa null. Yalnızca oyunda
+    /// doğru: küçük parçaların kendi ağları StartGame'e kadar kapalıdır.
+    /// </summary>
+    private Transform FirstDrawn(int hitCount)
+    {
+        int nearest = -1;
+        for (int i = 0; i < hitCount; i++)
+        {
+            if (hits[i].collider is MeshCollider && (nearest < 0 || hits[i].distance < hits[nearest].distance)) nearest = i;
+        }
+        return nearest >= 0 ? hits[nearest].collider.transform : null;
+    }
+
+    private bool IsDrawnAt(Vector2 screen, string id) =>
+        highlighter.IsSameOrBelow(PartOf(FirstDrawn(Cast(cam.ScreenPointToRay(screen)))), id);
 
     private string PartOf(Transform t)
     {
@@ -223,7 +268,8 @@ public class ParcaSecici : MonoBehaviour
     private bool OverUi(Vector2 screen)
     {
         var gui = new Vector2(screen.x, Screen.height - screen.y);
-        return EkranDuzeni.BottomBar.Contains(gui) || (info != null && cardRect.Contains(gui));
+        return EkranDuzeni.BottomBar.Contains(gui) || (info != null && cardRect.Contains(gui))
+               || (game != null && game.OverUi(gui));
     }
 
     private void Select(string id)
@@ -237,7 +283,7 @@ public class ParcaSecici : MonoBehaviour
                   (info.Kodlar.Length == 0 ? "kod yok" : string.Join("; ", info.Kodlar.Select(k => k.kod + " " + k.baslik))));
     }
 
-    private void Deselect()
+    public void Deselect()
     {
         if (selected == null) return;
         selected = null;
@@ -246,8 +292,13 @@ public class ParcaSecici : MonoBehaviour
         Debug.Log("[Secim] seçim kaldırıldı");
     }
 
-    /// <summary>Test için: parçanın, dokunulunca gerçekten o parçayı seçtiren bir ekran noktası.</summary>
-    private bool TryFindTapPoint(string id, out Vector2 point)
+    /// <summary>
+    /// Parçanın, şu anki görünümde dokunulunca gerçekten o parçayı seçtiren bir ekran noktası (yoksa false). Test kapısı
+    /// ve oyunun ipucu ("bu açıdan görünmüyor") kullanır. <paramref name="orBelow"/>: altındaki bir parçayı seçtiren
+    /// nokta da sayılır (yakit_enjektorleri için enjektor_2). <paramref name="visible"/> (yalnızca oyunda): parça o noktada
+    /// görünmeli de; kapağın içindeki triger dişlilerinin dokunma kutusu kapaktan birkaç mm taşıyor.
+    /// </summary>
+    public bool TryFindTapPoint(string id, out Vector2 point, bool orBelow = false, bool visible = false)
     {
         point = default;
         var rs = highlighter != null ? highlighter.RenderersOf(id) : null;
@@ -265,11 +316,11 @@ public class ParcaSecici : MonoBehaviour
                 var sp = cam.WorldToScreenPoint(b.center + Vector3.Scale(b.extents, f));
                 var s = new Vector2(sp.x, sp.y);
                 if (sp.z <= 0f || s.x < 0f || s.y < 0f || s.x >= Screen.width || s.y >= Screen.height || OverUi(s)) continue;
-                if (Pick(s) == id)
-                {
-                    point = s;
-                    return true;
-                }
+                var hit = Pick(s);
+                if (hit != id && !(orBelow && highlighter.IsSameOrBelow(hit, id))) continue;
+                if (visible && !IsDrawnAt(s, id)) continue;
+                point = s;
+                return true;
             }
         }
         return false;
@@ -281,9 +332,9 @@ public class ParcaSecici : MonoBehaviour
         if (textWarmPending && Event.current.type == EventType.Layout)
         {
             textWarmPending = false;
-            WarmFont();
+            if (game == null) WarmFont(); // oyunda kart çizilmez; oyun kendi yazılarını ısıtır
         }
-        if (info == null)
+        if (info == null || game != null)
         {
             cardRect = Rect.zero;
             return;
@@ -368,7 +419,7 @@ public class ParcaSecici : MonoBehaviour
         Debug.Log($"[Secim] yazı ısıtma: {text.Length} karakter, {sw.Elapsed.TotalMilliseconds:F0} ms");
     }
 
-    private static Texture2D Solid(Color c)
+    public static Texture2D Solid(Color c)
     {
         var t = new Texture2D(1, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
         t.SetPixel(0, 0, c);

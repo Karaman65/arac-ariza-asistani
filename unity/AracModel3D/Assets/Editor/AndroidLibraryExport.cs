@@ -208,6 +208,12 @@ public static class AndroidLibraryExport
         picker.glow = glow;
         picker.partMask = 1 << 0;
         picker.bodyMask = 1 << BodyLayer;
+        // "Arızayı bul" oyunu; Unity "mod" = "arizayi_bul" ekstrasıyla açılmadıysa kendini kapatır.
+        var game = model.AddComponent<ArizayiBul>();
+        game.picker = picker;
+        game.highlighter = highlighter;
+        game.explode = explode;
+        game.orbitCamera = orbit;
         Debug.Log($"[AracModel3D] Patlatma: {model.GetComponentsInChildren<Patlatma>(true).Length} parça, " +
                   $"gövde {explode.bodyRenderers.Length} Renderer");
 
@@ -384,7 +390,8 @@ public static class AndroidLibraryExport
     /// Dokunarak seçim (ParcaSecici) için katmanlar ve çarpıştırıcılar:
     ///  - röntgen malzemeli gövde (kaporta, camlar, torpido sacı): Rontgen katmanı, çarpıştırıcı yok; ışın içinden geçer
     ///  - parcalar.json'daki parçaların alt ağları: Default katmanı; küçükler (en uzun kenarı 15 cm'den kısa: buji,
-    ///    sensör) parmakla tutturulabilsin diye görünenden büyük kutu (her kenar en az 3,5 cm), diğerleri ağın kendisi
+    ///    sensör) parmakla tutturulabilsin diye görünenden büyük kutu (her kenar en az 3,5 cm), diğerleri ağın kendisi.
+    ///    Küçüklerin kendi ağı da kapalı bir çarpıştırıcı olarak durur; yalnızca "Arızayı bul" oyunu açar
     ///  - geri kalan opak gövde (koltuk, teker, şasi): Govde katmanı, ağın kendisi; öndeyse seçimi engeller
     /// </summary>
     private static void SetupPicking(GameObject model, Dictionary<string, ParcaVerisi.Bilgi> partData)
@@ -425,6 +432,9 @@ public static class AndroidLibraryExport
                 var box = go.AddComponent<BoxCollider>();
                 box.center = b.center;
                 box.size = new Vector3(Grow(b.size.x, s.x), Grow(b.size.y, s.y), Grow(b.size.z, s.z));
+                var drawn = go.AddComponent<MeshCollider>();
+                drawn.sharedMesh = mf.sharedMesh;
+                drawn.enabled = false; // ParcaSecici.StartGame
                 boxes++;
             }
             else

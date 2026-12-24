@@ -43,6 +43,9 @@ public class PatlatilmisGorunum : MonoBehaviour
     /// <summary>Patlatılmış görünüme gidiyor ya da orada mı (düğme yazısı buna göre).</summary>
     public bool Exploded => goal > 0.5f;
 
+    /// <summary>Parçalar şu anda ayrılıyor ya da toplanıyor mu?</summary>
+    public bool Moving => items != null && progress != goal;
+
     private class Item
     {
         public Transform t;
@@ -188,7 +191,7 @@ public class PatlatilmisGorunum : MonoBehaviour
     }
 
     /// <summary>Verilen Renderer'ların geçiş bittiğindeki sınırları (kamera oraya gider).</summary>
-    private Bounds FinalBounds(IEnumerable<Renderer> renderers)
+    public Bounds FinalBounds(IEnumerable<Renderer> renderers)
     {
         Init();
         float ds = goal - Smooth(progress);

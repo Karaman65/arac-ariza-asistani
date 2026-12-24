@@ -47,6 +47,7 @@ public class VurguIsimasi : MonoBehaviour
     private Renderer[] targets;
     private Renderer[] selection;
     private bool warming;
+    private Material warmOverlay;
 
     void OnEnable()
     {
@@ -89,22 +90,29 @@ public class VurguIsimasi : MonoBehaviour
     /// açılışa taşır: verilen Renderer'lar iki kare boyunca seçim yolundan (maske, bulanıklaştırma, ton) sıfır renkle
     /// çizilir; ekranda bir şey değişmez. Bütün seçilebilir parçalar verilirse her köşe düzeni de kapsanır.
     /// Seçim günlüğü: Debug.Log "[Secim] ısıtma ..." (kaç Renderer, ne zaman).
+    /// <paramref name="overlay"/> verilirse (oyun: kırmızı vurgu açılışta değil, ilk cevapta çıkar) arıza maskesi ve
+    /// üstten görünen vurgu katmanı da aynı karelerde saydam çizilip hazırlanır.
     /// </summary>
-    public IEnumerator Warmup(Renderer[] renderers)
+    public IEnumerator Warmup(Renderer[] renderers, Material overlay = null)
     {
         if (renderers == null || renderers.Length == 0 || selection != null) yield break;
         warming = true;
         selection = renderers;
+        if (overlay != null) warmOverlay = new Material(overlay) { color = Color.clear };
         Rebuild();
         Debug.Log($"[Secim] ısıtma: {renderers.Length} Renderer, açılıştan {Time.realtimeSinceStartup:F1} s sonra");
         yield return null;
         float d1 = Time.unscaledDeltaTime;
         yield return null;
         Debug.Log($"[Secim] ısıtma kareleri {d1 * 1000f:F0} / {Time.unscaledDeltaTime * 1000f:F0} ms");
-        if (!warming) yield break; // bu arada gerçek bir seçim yapıldı
-        warming = false;
-        selection = null;
-        Rebuild();
+        if (warming) // değilse bu arada gerçek bir seçim yapıldı
+        {
+            warming = false;
+            selection = null;
+            Rebuild();
+        }
+        if (warmOverlay != null) Destroy(warmOverlay);
+        warmOverlay = null;
     }
 
     private void Rebuild()
@@ -116,13 +124,15 @@ public class VurguIsimasi : MonoBehaviour
         bool hasSelection = selection != null && selection.Length > 0;
         if (!(hasTargets || hasSelection) || material == null) return;
 
-        material.color = color * intensity;
+        bool warmFault = warming && warmOverlay != null;
+        material.color = warmFault ? Color.clear : color * intensity;
         material.SetColor(Color2Id, warming ? Color.clear : selectionColor * selectionIntensity);
         material.SetColor(TintId, warming ? Color.clear : selectionColor);
         material.SetVector(TintParamsId, new Vector4(selectionTint, selectionRim, 0f, 0f));
         material.SetVector(GrowId, new Vector4(2f * selectionGrowPixels / Mathf.Max(1, cam.pixelWidth),
             2f * selectionGrowPixels / Mathf.Max(1, cam.pixelHeight), 0f, 0f));
         if (hasSelection) Draw(tintCb, selection, 4);  // kamera hedefine, sahne derinliğiyle
+        if (warmFault) Draw(tintCb, selection, 0, warmOverlay);
         var format = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RG16)
             ? RenderTextureFormat.RG16 : RenderTextureFormat.ARGB32;
         // Negatif boyut: kamera çözünürlüğünün 1/downsample'ı (ekran boyutu değişse de doğru kalır).
@@ -132,6 +142,7 @@ public class VurguIsimasi : MonoBehaviour
         cb.SetRenderTarget(MaskId);
         cb.ClearRenderTarget(false, true, Color.clear);
         if (hasTargets) Draw(cb, targets, 0);      // R kanalı
+        else if (warmFault) Draw(cb, selection, 0);
         if (hasSelection) Draw(cb, selection, 3);  // G kanalı
 
         // İki tur, ikincisi iki kat geniş: kenarda sert halka yerine yumuşak bir hale.
@@ -148,13 +159,14 @@ public class VurguIsimasi : MonoBehaviour
         cb.ReleaseTemporaryRT(TempId);
     }
 
-    private void Draw(CommandBuffer buffer, Renderer[] renderers, int pass)
+    private void Draw(CommandBuffer buffer, Renderer[] renderers, int pass, Material with = null)
     {
+        if (with == null) with = material;
         foreach (var r in renderers)
         {
             if (r == null) continue;
             int n = SubMeshCount(r);
-            for (int i = 0; i < n; i++) buffer.DrawRenderer(r, material, i, pass);
+            for (int i = 0; i < n; i++) buffer.DrawRenderer(r, with, i, pass);
         }
     }
 

@@ -24,6 +24,8 @@ public static class ParcaVerisi
         public string kod;
         public string baslik;
         public string parcaId;
+        public string aciklama;
+        public bool dogrulandi;
     }
 
     [System.Serializable] private class ParcaListesi { public Parca[] parcalar; }

@@ -33,7 +33,13 @@ class MainActivity : ComponentActivity() {
         val prefs = ConnectionPrefs(this)
         setContent {
             AppTheme {
-                AppNavigation(session, prefs, ::pairedDevices, if (unityAvailable) ::open3D else null)
+                AppNavigation(
+                    session = session,
+                    prefs = prefs,
+                    loadPairedDevices = ::pairedDevices,
+                    onOpen3D = if (unityAvailable) ::open3D else null,
+                    onOpenGame = if (unityAvailable) ::openGame else null,
+                )
             }
         }
         if (savedInstanceState == null) openTest3D(intent)
@@ -45,12 +51,17 @@ class MainActivity : ComponentActivity() {
      * dışarıdan dokunmaya izin vermiyor). Diğer ekstralar Unity'ye aynen geçer:
      * `--es gorunum patlatilmis` (patlatılmış görünüm), `--es test_dokun buji_1,aku` (sentetik dokunuş),
      * `--es test_konum buji_1` (dokunulacak ekran noktasını günlüğe yazar), `--es test_donme 0` (kamera dönmesin).
+     * `--es mod arizayi_bul` ise "Arızayı bul" oyununu açar; oyunun test ekstraları ArizayiBulTest.cs'de.
      * Yayın derlemesinde hiçbir şey yapmaz.
      */
     private fun openTest3D(intent: Intent?) {
         val debuggable = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
-        val part = intent?.getStringExtra("test3d")
-        if (debuggable && unityAvailable && !part.isNullOrEmpty()) start3D(part, intent.extras)
+        if (!debuggable || !unityAvailable || intent == null) return
+        val part = intent.getStringExtra("test3d")
+        when {
+            intent.getStringExtra(EXTRA_MODE) == MODE_GAME -> startGame(intent.extras)
+            !part.isNullOrEmpty() -> start3D(part, intent.extras)
+        }
     }
 
     override fun onDestroy() {
@@ -66,11 +77,21 @@ class MainActivity : ComponentActivity() {
     /** 3D modeli açar; Unity tarafı Intent'teki "parcaId" ile parçayı vurgular. */
     private fun open3D(partId: String) = start3D(partId, null)
 
+    /** "Arızayı bul" oyununu açar (eğitim modu): parça adı verilmez, Unity "mod" ekstrasına bakar. */
+    private fun openGame() = startGame(null)
+
+    private fun start3D(partId: String, testExtras: Bundle?) = startUnity(testExtras) { putExtra(EXTRA_PART_ID, partId) }
+
+    private fun startGame(testExtras: Bundle?) = startUnity(testExtras) {
+        putExtra(EXTRA_MODE, MODE_GAME)
+        if (testExtras != null) putExtra(EXTRA_TEST_GATE, "1") // bu oyun en iyi skoru değiştirmez
+    }
+
     /** [testExtras] yalnızca hata ayıklama test kapısından gelir; Unity'ye aynen geçirilir. */
-    private fun start3D(partId: String, testExtras: Bundle?) {
+    private fun startUnity(testExtras: Bundle?, configure: Intent.() -> Unit) {
         val intent = Intent().setClassName(this, UNITY_ACTIVITY)
         if (testExtras != null) intent.putExtras(testExtras)
-        intent.putExtra(EXTRA_PART_ID, partId)
+        intent.configure()
         try {
             startActivity(intent)
         } catch (e: ActivityNotFoundException) {
@@ -87,6 +108,9 @@ class MainActivity : ComponentActivity() {
     private companion object {
         const val UNITY_ACTIVITY = "com.unity3d.player.UnityPlayerActivity"
         const val EXTRA_PART_ID = "parcaId"
+        const val EXTRA_MODE = "mod"
+        const val MODE_GAME = "arizayi_bul"
+        const val EXTRA_TEST_GATE = "test_kapisi"
     }
 }
 
@@ -99,6 +123,7 @@ private fun AppNavigation(
     prefs: ConnectionPrefs,
     loadPairedDevices: () -> List<BluetoothDevice>,
     onOpen3D: ((String) -> Unit)?,
+    onOpenGame: (() -> Unit)?,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.CONNECTION) }
     var detailCode by rememberSaveable { mutableStateOf<String?>(null) }
@@ -122,6 +147,7 @@ private fun AppNavigation(
             prefs = prefs,
             loadPairedDevices = loadPairedDevices,
             onCodesRead = { screen = Screen.CODES },
+            onOpenGame = onOpenGame,
         )
 
         Screen.CODES -> CodesScreen(

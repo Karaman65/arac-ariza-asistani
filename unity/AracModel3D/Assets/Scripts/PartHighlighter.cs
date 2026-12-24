@@ -28,6 +28,9 @@ public class PartHighlighter : MonoBehaviour
     /// <summary>Patlatılmış görünüm (düğmeyle ayır / topla).</summary>
     public PatlatilmisGorunum explode;
 
+    /// <summary>Üstteki "Vurgulanan parça" yazısı; "Arızayı bul" oyununda kapalı (yerinde soru kartı var).</summary>
+    [System.NonSerialized] public bool showMessage = true;
+
     private static readonly int PulseId = Shader.PropertyToID("_VurguNabiz");
 
     private readonly Dictionary<string, Renderer[]> parts = new Dictionary<string, Renderer[]>();
@@ -47,6 +50,10 @@ public class PartHighlighter : MonoBehaviour
 
     /// <summary>Ad → altındaki bütün Renderer'lar (grup parçalar dahil); yoksa null.</summary>
     public Renderer[] RenderersOf(string id) => id != null && parts.TryGetValue(id, out var rs) ? rs : null;
+
+    /// <summary>İlk parça ikincinin kendisi ya da altındaki bir parça mı (enjektor_2, yakit_enjektorleri)?</summary>
+    public bool IsSameOrBelow(string id, string ancestor) =>
+        id != null && ancestor != null && roots.TryGetValue(id, out var t) && roots.TryGetValue(ancestor, out var a) && t.IsChildOf(a);
 
     void Awake()
     {
@@ -119,7 +126,7 @@ public class PartHighlighter : MonoBehaviour
         message = "Vurgulanan parça: " + partId;
     }
 
-    private void ClearHighlight()
+    public void ClearHighlight()
     {
         if (current == null) return;
         foreach (var r in current)
@@ -160,7 +167,8 @@ public class PartHighlighter : MonoBehaviour
             labelStyle.normal.textColor = Color.white;
             buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = Screen.height / 45 };
         }
-        GUI.Label(new Rect(EkranDuzeni.Margin, 40, Screen.width - 2 * EkranDuzeni.Margin, Screen.height / 8f), message, labelStyle);
+        if (showMessage)
+            GUI.Label(new Rect(EkranDuzeni.Margin, 40, Screen.width - 2 * EkranDuzeni.Margin, Screen.height / 8f), message, labelStyle);
 
         var bar = EkranDuzeni.BottomBar;
         float w = explode != null ? (bar.width - EkranDuzeni.Margin) / 2f : bar.width;

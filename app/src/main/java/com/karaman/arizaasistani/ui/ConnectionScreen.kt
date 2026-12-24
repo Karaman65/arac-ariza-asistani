@@ -64,6 +64,8 @@ fun ConnectionScreen(
     prefs: ConnectionPrefs,
     loadPairedDevices: () -> List<BluetoothDevice>,
     onCodesRead: () -> Unit,
+    /** null: bu sürümde 3D modül yok, oyun düğmesi görünmez. */
+    onOpenGame: (() -> Unit)?,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -211,6 +213,16 @@ fun ConnectionScreen(
             }
 
             HintText("Kodları araç park hâlindeyken, kontak açıkken oku.")
+
+            if (onOpenGame != null) {
+                HorizontalDivider()
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    OutlinedButton(onClick = onOpenGame, modifier = Modifier.fillMaxWidth()) {
+                        Text("Arızayı bul (eğitim modu)")
+                    }
+                    HintText("Araç gerekmez: kod verilir, parçayı 3D modelde bulursun.")
+                }
+            }
 
             HorizontalDivider()
             TextButton(onClick = { showLog = !showLog }) {

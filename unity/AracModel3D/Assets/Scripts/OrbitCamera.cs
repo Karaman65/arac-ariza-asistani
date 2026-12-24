@@ -40,6 +40,13 @@ public class OrbitCamera : MonoBehaviour
     /// <summary>Kenar ışığı: 205° → aracın sağ arkasından kameraya doğru; alçak açı kenarları yakalar.</summary>
     public Vector2 rimAngles = new Vector2(15f, 205f);
 
+    /// <summary>
+    /// Yalnızca "Arızayı bul" oyununda açık (ArizayiBul): iki parmak, parmakların altındaki noktaya yakınlaştırır ve
+    /// görüntüyü kaydırır. Kapalıyken yakınlaşma hedefin çevresindedir; oyunda hedef aracın ortası olduğu için motor
+    /// ekrandan çıkıyor, birkaç piksellik buji ve sensörlere dokunulamıyordu.
+    /// </summary>
+    [System.NonSerialized] public bool zoomToFingers;
+
     private Vector3 target;
     private float distance = 5f;
     private Vector3 targetGoal;
@@ -53,6 +60,16 @@ public class OrbitCamera : MonoBehaviour
     private float flySeconds = 1f;
     private Vector3 flyFromTarget;
     private float flyFromDistance;
+
+    // Açılıştaki görünüm (bütün araç); FlyHome buraya döner.
+    private bool hasHome;
+    private Bounds homeBounds;
+    private float homeYaw, homePitch;
+    private bool flyAngles;
+    private float flyFromYaw, flyFromPitch;
+
+    /// <summary>Kamera geçişi sürüyor mu?</summary>
+    public bool Flying => flying;
 
     void Awake()
     {
@@ -72,8 +89,22 @@ public class OrbitCamera : MonoBehaviour
             flying = false;
             target = targetGoal;
             distance = distanceGoal;
+            hasHome = true;
+            homeBounds = bounds;
+            homeYaw = yaw;
+            homePitch = pitch;
         }
         else FlyTo(bounds, false, partFlySeconds, partFlyDelay);
+    }
+
+    /// <summary>Açılıştaki görünüme (bütün araç, aynı açı) yumuşak dönüş: oyunda her soru aynı yerden başlar.</summary>
+    public void FlyHome(float seconds)
+    {
+        if (!hasHome) return; // açılış karesi: kamera birazdan zaten oraya yerleşecek
+        FlyTo(homeBounds, true, seconds);
+        flyAngles = true;
+        flyFromYaw = yaw;
+        flyFromPitch = pitch;
     }
 
     /// <summary>Verilen sınırlara <paramref name="seconds"/> sürede yumuşak geçiş (patlatılmış görünümle birlikte).</summary>
@@ -81,6 +112,7 @@ public class OrbitCamera : MonoBehaviour
     {
         SetGoal(bounds, whole);
         flying = true;
+        flyAngles = false;
         flyStart = Time.time + delay;
         flySeconds = seconds;
         flyFromTarget = target;
@@ -120,6 +152,11 @@ public class OrbitCamera : MonoBehaviour
             target = Vector3.Lerp(flyFromTarget, targetGoal, s);
             // Uzaklık logaritmik ölçekte değişir: 5 m'den 0,6 m'ye yaklaşırken son kısım hızlanmış görünmez.
             distance = Mathf.Exp(Mathf.Lerp(Mathf.Log(flyFromDistance), Mathf.Log(distanceGoal), s));
+            if (flyAngles)
+            {
+                yaw = Mathf.LerpAngle(flyFromYaw, homeYaw, s);
+                pitch = Mathf.Lerp(flyFromPitch, homePitch, s);
+            }
             if (t >= 1f) flying = false;
         }
         else
@@ -161,6 +198,7 @@ public class OrbitCamera : MonoBehaviour
             var t = Input.GetTouch(0);
             if (t.phase == TouchPhase.Moved)
             {
+                flyAngles = false; // açıyı kullanıcı devraldı
                 float s = 180f / Screen.width;
                 yaw += t.deltaPosition.x * s;
                 // Alt sınır 3°: kamera zeminin altına inmesin.
@@ -171,6 +209,11 @@ public class OrbitCamera : MonoBehaviour
         {
             var a = Input.GetTouch(0);
             var b = Input.GetTouch(1);
+            if (zoomToFingers)
+            {
+                PinchAt(a, b);
+                return;
+            }
             float prev = ((a.position - a.deltaPosition) - (b.position - b.deltaPosition)).magnitude;
             float now = (a.position - b.position).magnitude;
             if (prev > 1f && now > 1f)
@@ -178,5 +221,43 @@ public class OrbitCamera : MonoBehaviour
                 distanceGoal = Mathf.Clamp(distanceGoal * prev / now, minDistance, maxDistance);
             }
         }
+    }
+
+    /// <summary>İki parmak (zoomToFingers): parmakların ortasındaki nokta ekranda parmaklarla birlikte kalır.</summary>
+    private void PinchAt(Touch a, Touch b)
+    {
+        Vector2 mid = (a.position + b.position) / 2f;
+        if (a.phase == TouchPhase.Began || b.phase == TouchPhase.Began)
+        {
+            // Bakılan nokta parmakların altındaki parçanın derinliğine alınır (kamera kıpırdamaz): sonraki
+            // yakınlaştırma ve döndürme aracın ortası yerine o parçanın çevresinde olur.
+            Physics.SyncTransforms();
+            float depth = Physics.SphereCast(cam.ScreenPointToRay(mid), 0.1f, out var hit, 200f)
+                ? Vector3.Dot(hit.point - transform.position, transform.forward) : distance;
+            depth = Mathf.Max(depth, minDistance);
+            flying = false;
+            target = targetGoal = transform.position + transform.forward * depth;
+            distance = distanceGoal = depth;
+            return;
+        }
+        Vector2 prevA = a.position - a.deltaPosition, prevB = b.position - b.deltaPosition;
+        float prev = (prevA - prevB).magnitude;
+        float now = (a.position - b.position).magnitude;
+        if (prev < 1f || now < 1f) return;
+
+        float d = Mathf.Clamp(distanceGoal * prev / now, minDistance, maxDistance);
+        targetGoal += Quaternion.Euler(pitch, yaw, 0f) * (PlaneOffset((prevA + prevB) / 2f, distanceGoal) - PlaneOffset(mid, d));
+        distanceGoal = d;
+        // Araç ekrandan tümüyle kaçırılamasın (patlatılmış parçalar için her yönde 1 m pay).
+        var limits = homeBounds;
+        limits.Expand(2f);
+        targetGoal = limits.ClosestPoint(targetGoal);
+    }
+
+    /// <summary>Ekran noktasının, kameradan d uzaktaki düzlemde ekran ortasından kayması (kamera ekseninde, metre).</summary>
+    private Vector3 PlaneOffset(Vector2 screen, float d)
+    {
+        float metersPerPixel = 2f * d * Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad / 2f) / Screen.height;
+        return new Vector3((screen.x - Screen.width / 2f) * metersPerPixel, (screen.y - Screen.height / 2f) * metersPerPixel, 0f);
     }
 }
