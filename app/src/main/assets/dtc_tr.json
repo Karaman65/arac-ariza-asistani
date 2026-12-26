@@ -491,6 +491,7 @@
     "parcaId": "motor_kontrol_unitesi",
     "aciklama": "Motor kontrol ünitesi (ECU) kendi iç denetiminde bir işlemci hatası buldu. Belirtiler araca göre değişir: arıza lambası dışında belirti olmayabilir, motor düzensiz çalışabilir ya da güç kaybı görülebilir. Düşük akü voltajı veya kötü şase bağlantısı da bu kodu tetikleyebildiği için ünite değiştirilmeden önce bunlar kontrol edilmelidir.",
     "olasiNedenler": ["Motor kontrol ünitesi iç arızası", "Düşük akü voltajı veya kötü şase bağlantısı", "Ünite yazılımı sorunu"],
+    "digerParcalar": ["aku"],
     "aciliyet": "orta",
     "dogrulandi": false
   },

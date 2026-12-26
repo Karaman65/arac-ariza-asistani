@@ -17,6 +17,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +36,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Durum çubuğu saydam, simgeleri açık temada koyu, koyu temada açık renk. Android 15'ten beri çubuk zaten saydam;
+        // ayarlanmayınca simgeler beyaz kalıyor ve açık temada okunmuyordu.
+        enableEdgeToEdge()
         val json = assets.open("dtc_tr.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
         session = ObdSession(DtcRepository(json))
         val prefs = ConnectionPrefs(this)
