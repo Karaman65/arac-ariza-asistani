@@ -84,7 +84,13 @@ public class OrbitCamera : MonoBehaviour
     {
         if (whole)
         {
-            // İlk açılışta geçiş yapma; doğrudan yerleş.
+            // Açılış görünümü: geçişsiz ve hep aynı açıyla (ısıtma sırasında kendiliğinden dönmüş olabilir).
+            if (hasHome)
+            {
+                yaw = homeYaw;
+                pitch = homePitch;
+                rotateSpeed = 0f;
+            }
             SetGoal(bounds, true);
             flying = false;
             target = targetGoal;
@@ -100,7 +106,6 @@ public class OrbitCamera : MonoBehaviour
     /// <summary>Açılıştaki görünüme (bütün araç, aynı açı) yumuşak dönüş: oyunda her soru aynı yerden başlar.</summary>
     public void FlyHome(float seconds)
     {
-        if (!hasHome) return; // açılış karesi: kamera birazdan zaten oraya yerleşecek
         FlyTo(homeBounds, true, seconds);
         flyAngles = true;
         flyFromYaw = yaw;

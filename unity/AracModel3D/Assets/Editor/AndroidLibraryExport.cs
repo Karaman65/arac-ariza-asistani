@@ -22,6 +22,7 @@ public static class AndroidLibraryExport
     private const string ExportDir = "../export";
     private const string ModelPath = "Assets/Models/arac_modeli.fbx";
     private const string MaterialDir = "Assets/Materials";
+    private const string JavaPackage = "com.karaman.arizaasistani.model3d"; // Assets/Plugins/Android
 
     /// <summary>Parça verisinin kopyası (git'e girmez, elle düzenlenmez; asıl dosyalar repoda, bkz. CopyPartData).</summary>
     private const string DataDir = "Assets/Uretilen/Resources/Veri";
@@ -79,8 +80,10 @@ public static class AndroidLibraryExport
 
     /// <summary>
     /// Dışa aktarılan projeyi Android uygulamasına gömmeye hazırlar:
-    ///  - UnityPlayerActivity ayrı süreçte (":Unity") çalışır. Unity kapanırken kendi sürecini
-    ///    sonlandırdığı için aynı süreçte olsaydı ana uygulama (ve OBD bağlantısı) da kapanırdı.
+    ///  - 3D ekranı UnityPlayerActivity yerine ModelActivity'dir (Plugins/Android/.../model3d) ve Unity'yi önceden
+    ///    hazırlayan ModelService eklenir.
+    ///  - İkisi de ayrı süreçte (":Unity") çalışır. Unity kapanırken kendi sürecini sonlandırdığı için aynı
+    ///    süreçte olsaydı ana uygulama (ve OBD bağlantısı) da kapanırdı.
     ///  - LAUNCHER kaldırılır: telefonda ikinci bir uygulama simgesi çıkmasın.
     ///  - appCategory="game" kaldırılır: ana uygulamaya oyun kategorisi geçmesin.
     ///  - unity.* ayarları unityLibrary/gradle.properties'e kopyalanır; makineye özel yollar
@@ -94,20 +97,22 @@ public static class AndroidLibraryExport
 
         var doc = new XmlDocument();
         doc.Load(manifestPath);
-        var nsm = new XmlNamespaceManager(doc.NameTable);
-        nsm.AddNamespace("android", ns);
 
         var app = (XmlElement)doc.SelectSingleNode("/manifest/application");
         app.RemoveAttribute("appCategory", ns);
 
-        var activity = (XmlElement)doc.SelectSingleNode(
-            "/manifest/application/activity[@android:name='com.unity3d.player.UnityPlayerActivity']", nsm);
+        var activity = (XmlElement)doc.SelectSingleNode("/manifest/application/activity"); // dışa aktarmada tek ekran var
+        activity.SetAttribute("name", ns, JavaPackage + ".ModelActivity");
         activity.SetAttribute("process", ns, ":Unity");
         activity.SetAttribute("exported", ns, "false");
         foreach (XmlNode filter in activity.SelectNodes("intent-filter"))
         {
             activity.RemoveChild(filter);
         }
+        var service = (XmlElement)(app.SelectSingleNode("service") ?? app.AppendChild(doc.CreateElement("service")));
+        service.SetAttribute("name", ns, JavaPackage + ".ModelService");
+        service.SetAttribute("process", ns, ":Unity");
+        service.SetAttribute("exported", ns, "false");
         doc.Save(manifestPath);
 
         var props = File.ReadAllLines(Path.Combine(outDir, "gradle.properties"))
@@ -133,6 +138,12 @@ public static class AndroidLibraryExport
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
         // Dokunarak seçimdeki MeshCollider verisi derlemede hazırlansın (açılışta hesaplanmasın).
         PlayerSettings.bakeCollisionMeshes = true;
+        // "Made with Unity" ekranı ~2,1 s sürüyordu; Unity 6'da Personal lisansta da kapatılabiliyor.
+        PlayerSettings.SplashScreen.show = false;
+        // Projede ses yok; ses sistemi motor açılırken Redmi'de ~0,15 s alıyordu.
+        var audio = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/AudioManager.asset")[0]);
+        audio.FindProperty("m_DisableAudio").boolValue = true;
+        audio.ApplyModifiedPropertiesWithoutUndo();
     }
 
     /// <summary>Model sahnesini koddan kurar (her dışa aktarmada yeniden; elle düzenlenmez).</summary>
@@ -180,7 +191,7 @@ public static class AndroidLibraryExport
 
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
         var model = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-        model.name = "AracModeli"; // UnitySendMessage hedefi bu ad
+        model.name = "AracModeli";
         var highlighter = model.AddComponent<PartHighlighter>();
         highlighter.orbitCamera = orbit;
         highlighter.overlayMaterial = OverlayMaterial();
@@ -200,20 +211,32 @@ public static class AndroidLibraryExport
         explode.ghostMaterial = GhostMaterial();
         var body = model.GetComponentsInChildren<Transform>(true).First(t => t.name == "govde");
         explode.bodyRenderers = body.GetComponentsInChildren<Renderer>(true);
-        highlighter.explode = explode;
+        // Arayüz ve oyun kapalı başlar; AcilisAkisi isteğe göre açar.
+        var bar = model.AddComponent<AltSerit>();
+        bar.highlighter = highlighter;
+        bar.explode = explode;
+        bar.enabled = false;
         var picker = model.AddComponent<ParcaSecici>();
+        picker.enabled = false;
         picker.cam = cam;
         picker.highlighter = highlighter;
         picker.explode = explode;
         picker.glow = glow;
         picker.partMask = 1 << 0;
         picker.bodyMask = 1 << BodyLayer;
-        // "Arızayı bul" oyunu; Unity "mod" = "arizayi_bul" ekstrasıyla açılmadıysa kendini kapatır.
         var game = model.AddComponent<ArizayiBul>();
+        game.enabled = false;
+        game.bar = bar;
         game.picker = picker;
         game.highlighter = highlighter;
         game.explode = explode;
         game.orbitCamera = orbit;
+        var flow = model.AddComponent<AcilisAkisi>();
+        flow.highlighter = highlighter;
+        flow.picker = picker;
+        flow.bar = bar;
+        flow.game = game;
+        flow.explode = explode;
         Debug.Log($"[AracModel3D] Patlatma: {model.GetComponentsInChildren<Patlatma>(true).Length} parça, " +
                   $"gövde {explode.bodyRenderers.Length} Renderer");
 

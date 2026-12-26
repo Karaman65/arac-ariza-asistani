@@ -3,11 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 /// <summary>
-/// Android uygulamasından gelen parça adını (parcaId) 3D modelde vurgular.
-///
-/// Parça adı iki yoldan gelir:
-///  1) Unity açılırken Intent içindeki "parcaId" ekstrası (Android uygulaması koyar).
-///  2) Çalışırken UnitySendMessage("AracModeli", "Highlight", "katalizor").
+/// Adı verilen parçayı (parcaId) 3D modelde vurgular. Adı isteğe göre AcilisAkisi, oyunda da cevap için ArizayiBul verir.
 ///
 /// Modeldeki parçaların çoğu birden fazla alt ağdan oluşan bir gruptur (ör. katalizor, aku, buji_1).
 /// Bu yüzden sözlük "ad → altındaki bütün Renderer'lar" olarak kurulur; grup adı da tek ağ adı da çalışır.
@@ -25,12 +21,6 @@ public class PartHighlighter : MonoBehaviour
     /// <summary>Vurgulanan parçanın çevresindeki yumuşak ışıma (kamerada).</summary>
     public VurguIsimasi glow;
 
-    /// <summary>Patlatılmış görünüm (düğmeyle ayır / topla).</summary>
-    public PatlatilmisGorunum explode;
-
-    /// <summary>Üstteki "Vurgulanan parça" yazısı; "Arızayı bul" oyununda kapalı (yerinde soru kartı var).</summary>
-    [System.NonSerialized] public bool showMessage = true;
-
     private static readonly int PulseId = Shader.PropertyToID("_VurguNabiz");
 
     private readonly Dictionary<string, Renderer[]> parts = new Dictionary<string, Renderer[]>();
@@ -38,9 +28,13 @@ public class PartHighlighter : MonoBehaviour
     private readonly Dictionary<Renderer, Color> originalColors = new Dictionary<Renderer, Color>();
     private Renderer[] current;
     private string currentId;
-    private string message = "";
-    private GUIStyle labelStyle, buttonStyle;
-    private int styleHeight;
+    private float highlightedAt;
+
+    /// <summary>Üstteki yazı (AltSerit çizer).</summary>
+    public string Message { get; private set; } = "Parça seçilmedi";
+
+    /// <summary>Arıza vurgulu parçanın Renderer'ları (yoksa null).</summary>
+    public Renderer[] Current => current;
 
     /// <summary>Arıza vurgulu parçanın adı (yoksa null).</summary>
     public string CurrentPartId => currentId;
@@ -74,26 +68,17 @@ public class PartHighlighter : MonoBehaviour
         }
     }
 
-    void Start()
+    /// <summary>Kamera açılış görünümüne geçişsiz yerleşir: bütün araç.</summary>
+    public void FrameAll()
     {
         if (orbitCamera != null) orbitCamera.Frame(BoundsOf(GetComponentsInChildren<Renderer>()), whole: true);
-
-        var fromIntent = ReadIntentExtra("parcaId");
-        if (!string.IsNullOrEmpty(fromIntent)) Highlight(fromIntent);
-        else message = "Parça seçilmedi";
-
-        // İsteğe bağlı: Intent "gorunum" = "patlatilmis" → doğrudan patlatılmış görünümle aç.
-        if (explode != null && ReadIntentExtra("gorunum") == "patlatilmis") explode.Toggle(current);
     }
 
     void Update()
     {
-        // Android geri tuşu Escape olarak gelir: Unity ekranını kapat, uygulamaya dön.
-        if (Input.GetKeyDown(KeyCode.Escape)) CloseUnity();
-
-        // Vurgulanan parça hafifçe yanıp sönsün; dikkat çeksin.
+        // Vurgulanan parça hafifçe yanıp sönsün; dikkat çeksin. Nabız en parlak hâlinden başlar.
         if (current == null) return;
-        float t = 0.65f + 0.35f * Mathf.Sin(Time.time * 4f);
+        float t = 0.65f + 0.35f * Mathf.Cos((Time.time - highlightedAt) * 4f);
         Shader.SetGlobalFloat(PulseId, t); // ışıma da aynı ritimde
         foreach (var r in current)
         {
@@ -104,26 +89,26 @@ public class PartHighlighter : MonoBehaviour
         }
     }
 
-    /// <summary>UnitySendMessage ile de çağrılabilir.</summary>
     public void Highlight(string partId)
     {
         ClearHighlight();
 
         if (!parts.TryGetValue(partId, out var renderers))
         {
-            message = "Modelde bu parça yok: " + partId;
+            Message = "Modelde bu parça yok: " + partId;
             return;
         }
 
         current = renderers;
         currentId = partId;
+        highlightedAt = Time.time;
         foreach (var r in current)
         {
             if (overlayMaterial != null) r.materials = r.materials.Append(overlayMaterial).ToArray();
         }
         if (glow != null) glow.SetTargets(current);
         if (orbitCamera != null) orbitCamera.Frame(BoundsOf(current), whole: false);
-        message = "Vurgulanan parça: " + partId;
+        Message = "Vurgulanan parça: " + partId;
     }
 
     public void ClearHighlight()
@@ -155,63 +140,5 @@ public class PartHighlighter : MonoBehaviour
             }
         }
         return b ?? new Bounds(Vector3.zero, Vector3.one);
-    }
-
-    void OnGUI()
-    {
-        // Stiller bir kez kurulur (her karede yeniden oluşturmak gereksiz bellek ayırır); ekran boyu değişirse yenilenir.
-        if (labelStyle == null || styleHeight != Screen.height)
-        {
-            styleHeight = Screen.height;
-            labelStyle = new GUIStyle(GUI.skin.label) { fontSize = Screen.height / 40, wordWrap = true };
-            labelStyle.normal.textColor = Color.white;
-            buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = Screen.height / 45 };
-        }
-        if (showMessage)
-            GUI.Label(new Rect(EkranDuzeni.Margin, 40, Screen.width - 2 * EkranDuzeni.Margin, Screen.height / 8f), message, labelStyle);
-
-        var bar = EkranDuzeni.BottomBar;
-        float w = explode != null ? (bar.width - EkranDuzeni.Margin) / 2f : bar.width;
-        if (explode != null &&
-            GUI.Button(new Rect(bar.x, bar.y, w, bar.height), explode.Exploded ? "Parçaları topla" : "Parçaları ayır", buttonStyle))
-        {
-            explode.Toggle(current);
-        }
-        if (GUI.Button(new Rect(bar.xMax - w, bar.y, w, bar.height), "Uygulamaya dön", buttonStyle))
-        {
-            CloseUnity();
-        }
-    }
-
-    /// <summary>Unity'yi açan Intent'teki metin ekstrası (Editor'de null).</summary>
-    public static string ReadIntentExtra(string key)
-    {
-#if UNITY_ANDROID && !UNITY_EDITOR
-        try
-        {
-            using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
-            using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
-            using var intent = activity.Call<AndroidJavaObject>("getIntent");
-            return intent.Call<string>("getStringExtra", key);
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogWarning("Intent okunamadı: " + e.Message);
-            return null;
-        }
-#else
-        return null;
-#endif
-    }
-
-    private static void CloseUnity()
-    {
-#if UNITY_ANDROID && !UNITY_EDITOR
-        using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
-        using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
-        activity.Call("finish");
-#else
-        Application.Quit();
-#endif
     }
 }

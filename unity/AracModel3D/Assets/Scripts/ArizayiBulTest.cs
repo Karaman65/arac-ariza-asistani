@@ -4,7 +4,6 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 /// <summary>
 /// "Arızayı bul" oyununun test kapısı. MainActivity yalnızca debug derlemede, adb ile açılan oyuna "test_kapisi" = "1"
@@ -26,12 +25,12 @@ public partial class ArizayiBul
 
     private void ReadTestExtras()
     {
-        testGame = PartHighlighter.ReadIntentExtra("test_kapisi") == "1";
+        testGame = Istek.Ekstra("test_kapisi") == "1";
         if (!testGame) return;
-        if (int.TryParse(PartHighlighter.ReadIntentExtra("test_tohum"), out int seed)) testSeed = seed;
-        if (int.TryParse(PartHighlighter.ReadIntentExtra("test_soru"), out int count) && count > 0) questionCount = count;
-        autoPlay = PartHighlighter.ReadIntentExtra("test_oyun");
-        if (float.TryParse(PartHighlighter.ReadIntentExtra("test_hiz"), NumberStyles.Float, CultureInfo.InvariantCulture, out float speed))
+        if (int.TryParse(Istek.Ekstra("test_tohum"), out int seed)) testSeed = seed;
+        if (int.TryParse(Istek.Ekstra("test_soru"), out int count) && count > 0) questionCount = count;
+        autoPlay = Istek.Ekstra("test_oyun");
+        if (float.TryParse(Istek.Ekstra("test_hiz"), NumberStyles.Float, CultureInfo.InvariantCulture, out float speed))
             Time.timeScale = Mathf.Clamp(speed, 1f, 10f);
     }
 
@@ -42,7 +41,6 @@ public partial class ArizayiBul
 
     private IEnumerator AutoPlay(bool correct)
     {
-        while (!SplashScreen.isFinished) yield return null;
         yield return new WaitForSecondsRealtime(1f); // açılış karesi ve ısıtma bitsin
         var random = new System.Random(testSeed ?? 0);
         while (state != State.Finished)

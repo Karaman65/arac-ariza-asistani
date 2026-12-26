@@ -53,6 +53,7 @@ public class ParcaSecici : MonoBehaviour
     private bool tapCancelled;
 
     private bool textWarmPending;
+    private ArizayiBul gameToWarm;
     private GUIStyle titleStyle, textStyle, noteStyle;
     private Texture2D cardTex, accentTex;
     private int styleHeight;
@@ -80,15 +81,14 @@ public class ParcaSecici : MonoBehaviour
         Physics.simulationMode = SimulationMode.Script;
     }
 
-    IEnumerator Start()
+    /// <summary>Hata ayıklama test kapısı (MainActivity yalnızca debug derlemede bu ekstraları 3D ekranına geçirir).</summary>
+    public IEnumerator RunTests()
     {
-        StartCoroutine(WarmupAfterSplash());
-
-        // Hata ayıklama test kapısı (MainActivity yalnızca debug derlemede bu ekstraları Unity'ye geçirir).
-        if (PartHighlighter.ReadIntentExtra("test_donme") == "0" && highlighter != null && highlighter.orbitCamera != null)
+        if (Istek.Ekstra("test_donme") == "0" && highlighter != null && highlighter.orbitCamera != null)
             highlighter.orbitCamera.autoRotateDegreesPerSecond = 0f;
-        var konum = PartHighlighter.ReadIntentExtra("test_konum");
-        var dokun = PartHighlighter.ReadIntentExtra("test_dokun");
+        if (int.TryParse(Istek.Ekstra("test_don"), out int after)) StartCoroutine(ReturnAfter(after));
+        var konum = Istek.Ekstra("test_konum");
+        var dokun = Istek.Ekstra("test_dokun");
         if (string.IsNullOrEmpty(konum) && string.IsNullOrEmpty(dokun)) yield break;
 
         yield return new WaitForSeconds(3f); // kamera geçişi ve patlatma bitsin
@@ -131,23 +131,26 @@ public class ParcaSecici : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// İlk dokunuşta takılmasın: seçim çizimi (VurguIsimasi.Warmup) ve kart yazıları (WarmFont) açılış ekranı bittikten
-    /// sonra görünmeden bir kez hazırlanır. Test: "test_isitma"="0" ısıtmayı kapatır (karşılaştırma ölçümü için).
-    /// </summary>
-    private IEnumerator WarmupAfterSplash()
+    /// <summary>Test kapısı "test_don": o kadar saniye sonra "Uygulamaya dön"e basılmış gibi kapanır (vurgulama süresi ölçümü).</summary>
+    private static IEnumerator ReturnAfter(int seconds)
     {
-        bool enabled = PartHighlighter.ReadIntentExtra("test_isitma") != "0";
-        // Açılış ekranından sonraki ilk kare sahnenin kendi hazırlığıyla zaten uzun (Redmi'de ~0,75-1 s); ısıtmalar
-        // ayrı karelere dağılınca ayrıca ~0,1-0,16 s takılma yapıyordu, o karenin içinde kalınca fark edilmiyor.
-        textWarmPending = enabled; // ilk OnGUI'de
-        while (!UnityEngine.Rendering.SplashScreen.isFinished) yield return null;
-        Debug.Log($"[Secim] açılış ekranı bitti ({Time.realtimeSinceStartup:F1} s); ısıtma {(enabled ? "açık" : "kapalı")}");
-        if (!enabled) yield break;
+        yield return new WaitForSecondsRealtime(seconds);
+        Istek.Kapat();
+    }
+
+    /// <summary>
+    /// İlk dokunuşta takılmasın: kart yazıları (WarmFont, ilk OnGUI'de) ve seçim çizimi (VurguIsimasi.Warmup) görünmeden
+    /// bir kez hazırlanır. <paramref name="alsoGame"/> verilirse (ekran açılmadan hazırlık: istek henüz belli değil) oyunun
+    /// yazıları ve kırmızı vurgu da hazırlanır.
+    /// </summary>
+    public IEnumerator Warmup(ArizayiBul alsoGame)
+    {
+        textWarmPending = true;
+        gameToWarm = alsoGame;
         yield return null;
         if (glow != null && highlighter != null)
             yield return glow.Warmup(ParcaVerisi.All.SelectMany(b => highlighter.RenderersOf(b.Id) ?? new Renderer[0])
-                .Where(r => r != null).Distinct().ToArray(), game != null ? highlighter.overlayMaterial : null);
+                .Where(r => r != null).Distinct().ToArray(), alsoGame != null || game != null ? highlighter.overlayMaterial : null);
     }
 
     void Update()
@@ -333,6 +336,7 @@ public class ParcaSecici : MonoBehaviour
         {
             textWarmPending = false;
             if (game == null) WarmFont(); // oyunda kart çizilmez; oyun kendi yazılarını ısıtır
+            if (gameToWarm != null) gameToWarm.WarmText();
         }
         if (info == null || game != null)
         {

@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// 3D ekranındaki arayüz parçalarının ortak yerleşimi (IMGUI koordinatı: sol üst köşe 0,0, y aşağı).
-/// PartHighlighter ve ArizayiBul düğmeleri buraya çizer; ParcaSecici bu alanlara düşen dokunuşları parça seçimi saymaz.
+/// AltSerit ve ArizayiBul düğmeleri buraya çizer; ParcaSecici bu alanlara düşen dokunuşları parça seçimi saymaz.
 /// </summary>
 public static class EkranDuzeni
 {

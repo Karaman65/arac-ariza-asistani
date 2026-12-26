@@ -1,11 +1,18 @@
 package com.karaman.arizaasistani
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Intent
+import android.content.ServiceConnection
+import android.os.Build
 import android.os.Bundle
+import android.os.IBinder
+import android.os.Looper
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -45,6 +52,11 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) openTest3D(intent)
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openTest3D(intent) // test kapısı: açık uygulamada "3D modelde göster"e basılmış gibi (am start --activity-single-top)
+    }
+
     /**
      * Yalnızca hata ayıklama derlemesinde: `adb shell am start -n <paket>/.MainActivity --es test3d buji_1`
      * 3D ekranını o parçayla doğrudan açar (Redmi'de FPS ölçümü elle gezinmeden yapılsın diye; Xiaomi
@@ -52,6 +64,7 @@ class MainActivity : ComponentActivity() {
      * `--es gorunum patlatilmis` (patlatılmış görünüm), `--es test_dokun buji_1,aku` (sentetik dokunuş),
      * `--es test_konum buji_1` (dokunulacak ekran noktasını günlüğe yazar), `--es test_donme 0` (kamera dönmesin).
      * `--es mod arizayi_bul` ise "Arızayı bul" oyununu açar; oyunun test ekstraları ArizayiBulTest.cs'de.
+     * `--es test_hazirlik 0`: Unity önceden hazırlanmaz (hazırlıksız açılışı ölçmek için).
      * Yayın derlemesinde hiçbir şey yapmaz.
      */
     private fun openTest3D(intent: Intent?) {
@@ -64,8 +77,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        // İlk ekran çizilip ana iş parçacığı boşalınca; uygulamanın açılışını yavaşlatmasın.
+        if (unityAvailable) Looper.myQueue().addIdleHandler { prepareUnity(); false }
+    }
+
     override fun onDestroy() {
         session.closeQuietly()
+        releaseUnity()
         super.onDestroy()
     }
 
@@ -74,13 +94,50 @@ class MainActivity : ComponentActivity() {
         runCatching { Class.forName(UNITY_ACTIVITY) }.isSuccess
     }
 
+    /**
+     * Unity'yi (":Unity" süreci) 3D ekranı açılmadan hazırlar ve uygulama açık kaldıkça hazır tutar; yoksa "3D modelde
+     * göster" motorun ve sahnenin açılmasını bekler. Karşılığı bellek: bkz. CLAUDE.md.
+     */
+    private fun prepareUnity() {
+        if (unityBound || isDestroyed || !canPrepareUnity() || intent.getStringExtra("test_hazirlik") == "0") return
+        unityBound = bindService(Intent().setClassName(this, UNITY_SERVICE), unityConnection, BIND_AUTO_CREATE)
+    }
+
+    private fun releaseUnity() {
+        if (unityBound) unbindService(unityConnection)
+        unityBound = false
+    }
+
+    private var unityBound = false
+
+    private val unityConnection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName, service: IBinder) = Unit
+
+        // Sistem bellek için Unity sürecini kapattı. Bağ kalırsa hemen yeniden başlatırdı; ekrana dönülünce hazırlanır.
+        override fun onServiceDisconnected(name: ComponentName) = releaseUnity()
+    }
+
+    /** Belleği az telefonda ve Android 10'dan eskisinde yapılmaz (ModelHost'un görünmeyen yüzeyi API 29 ister). */
+    private fun canPrepareUnity(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        val manager = getSystemService(ActivityManager::class.java)
+        val memory = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
+        return !manager.isLowRamDevice && !memory.lowMemory && memory.totalMem >= MIN_MEMORY_FOR_UNITY
+    }
+
     /** 3D modeli açar; Unity tarafı Intent'teki "parcaId" ile parçayı vurgular. */
     private fun open3D(partId: String) = start3D(partId, null)
 
     /** "Arızayı bul" oyununu açar (eğitim modu): parça adı verilmez, Unity "mod" ekstrasına bakar. */
     private fun openGame() = startGame(null)
 
-    private fun start3D(partId: String, testExtras: Bundle?) = startUnity(testExtras) { putExtra(EXTRA_PART_ID, partId) }
+    private fun start3D(partId: String, testExtras: Bundle?) {
+        val pressedAt = SystemClock.elapsedRealtime() // vurgulama süresi (rapor hedefi H3) buradan başlar
+        startUnity(testExtras) {
+            putExtra(EXTRA_PART_ID, partId)
+            putExtra(EXTRA_PRESSED_AT, pressedAt.toString())
+        }
+    }
 
     private fun startGame(testExtras: Bundle?) = startUnity(testExtras) {
         putExtra(EXTRA_MODE, MODE_GAME)
@@ -106,8 +163,12 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
-        const val UNITY_ACTIVITY = "com.unity3d.player.UnityPlayerActivity"
+        // unity/AracModel3D/Assets/Plugins/Android; Unity dışa aktarılmadıysa derlemede yoktur.
+        const val UNITY_ACTIVITY = "com.karaman.arizaasistani.model3d.ModelActivity"
+        const val UNITY_SERVICE = "com.karaman.arizaasistani.model3d.ModelService"
+        const val MIN_MEMORY_FOR_UNITY = 3_500_000_000L // 4 GB'lık telefonlar ~3,7-3,9 GB bildirir
         const val EXTRA_PART_ID = "parcaId"
+        const val EXTRA_PRESSED_AT = "basma_ms"
         const val EXTRA_MODE = "mod"
         const val MODE_GAME = "arizayi_bul"
         const val EXTRA_TEST_GATE = "test_kapisi"

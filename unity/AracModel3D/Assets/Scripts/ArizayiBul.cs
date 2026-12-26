@@ -6,9 +6,9 @@ using UnityEngine;
 /// "Arızayı bul" (eğitim modu): araç ve adaptör gerekmez. Oyun bir arıza kodu verir, öğrenci kodla ilgili parçayı 3D
 /// modelde bulup dokunur. 10 soru; her soruda 3 hak, ilk denemede 10, ikincide 5, üçüncüde 2 puan; ipucu 2 puan düşürür.
 ///
-/// Yalnızca Intent'te "mod" = "arizayi_bul" varsa çalışır (Android'de bağlantı ekranındaki düğme). Yoksa bileşen kendini
-/// kapatır ve 3D ekranı "3D modelde göster"deki gibi davranır. Dokunuşlar ParcaSecici'den gelir (aynı ışın, aynı kısa
-/// dokunuş kuralları), burada yalnızca değerlendirilir. Test kapısı ArizayiBulTest.cs'de.
+/// Kapalı bekler; istekte "mod" = "arizayi_bul" varsa (Android'de bağlantı ekranındaki düğme) AcilisAkisi başlatır. Yoksa
+/// 3D ekranı "3D modelde göster"deki gibi davranır. Dokunuşlar ParcaSecici'den gelir (aynı ışın, aynı kısa dokunuş
+/// kuralları), burada yalnızca değerlendirilir. Test kapısı ArizayiBulTest.cs'de.
 /// </summary>
 public partial class ArizayiBul : MonoBehaviour
 {
@@ -16,6 +16,7 @@ public partial class ArizayiBul : MonoBehaviour
     public PartHighlighter highlighter;
     public PatlatilmisGorunum explode;
     public OrbitCamera orbitCamera;
+    public AltSerit bar;
 
     private const int QuestionsPerGame = 10;
     private const int MaxLives = 3;
@@ -59,22 +60,15 @@ public partial class ArizayiBul : MonoBehaviour
 
     private ParcaVerisi.Kod Current => questions[index];
 
-    void Awake()
+    /// <summary>Oyunu açar (AcilisAkisi). O zamana kadar bileşen kapalıdır: Update ve OnGUI çalışmaz.</summary>
+    public void Begin()
     {
-        if (PartHighlighter.ReadIntentExtra("mod") != "arizayi_bul")
-        {
-            enabled = false; // oyun değil: Start, Update ve OnGUI hiç çalışmaz
-            return;
-        }
+        enabled = true;
         ReadTestExtras();
         picker.StartGame(this);
-        highlighter.showMessage = false;
+        bar.showMessage = false;
         orbitCamera.autoRotateDegreesPerSecond = 0f;
         orbitCamera.zoomToFingers = true;
-    }
-
-    void Start()
-    {
         NewGame();
         StartTest();
     }
@@ -442,10 +436,17 @@ public partial class ArizayiBul : MonoBehaviour
         if (accentTex == null) accentTex = ParcaSecici.Solid(new Color(0.45f, 0.9f, 1f, 1f));
     }
 
+    /// <summary>Oyun başlamadan yazılarını hazırlar (ekran açılmadan hazırlık); OnGUI içinden çağrılmalı.</summary>
+    public void WarmText()
+    {
+        EnsureStyles();
+        if (warmPending) WarmFont();
+    }
+
     /// <summary>
     /// ParcaSecici.WarmFont ile aynı neden: harfler ilk kullanımda dokuya işleniyor. Oyunda geçebilecek bütün karakterler
-    /// (sabit metinler, kod başlıkları ve açıklamaları, parça ve sistem adları) açılış karesinde bir kez ölçülür ki ilk
-    /// soruda ve ilk geri bildirimde takılma olmasın.
+    /// (sabit metinler, kod başlıkları ve açıklamaları, parça ve sistem adları) bir kez ölçülür ki ilk soruda ve ilk geri
+    /// bildirimde takılma olmasın.
     /// </summary>
     private void WarmFont()
     {
