@@ -25,6 +25,8 @@ public static class ParcaVerisi
         public string baslik;
         public string parcaId;
         public string aciklama;
+        /// <summary>İsteğe bağlı: olası nedenlerde adı geçen başka parçalar ("Arızayı bul"da hak düşürmez).</summary>
+        public string[] digerParcalar;
         public bool dogrulandi;
     }
 

@@ -162,6 +162,11 @@ public partial class ArizayiBul : MonoBehaviour
             Say(Near, Warn);
             LogTap(id, "yaklasti");
         }
+        else if (IsOtherCause(id))
+        {
+            Say($"Bu da olası bir neden: {part.Ad}. Bu soruda aranan başka bir parça, aramaya devam et.", Warn);
+            LogTap(id, "olasi_neden");
+        }
         else if (!tried.Add(id))
         {
             Say($"Bunu zaten denedin: {part.Ad} ({part.Sistem}). {lives} hakkın var.", Muted);
@@ -177,6 +182,13 @@ public partial class ArizayiBul : MonoBehaviour
             if (lives == 0) ShowAnswer("3_yanlis");
         }
     }
+
+    /// <summary>
+    /// Kodun olası nedenlerinde adı geçen başka bir parça (dtc_tr.json "digerParcalar") ya da onun altındaki bir parça mı?
+    /// Öyleyse dokunmak yanlış sayılmaz.
+    /// </summary>
+    private bool IsOtherCause(string id) =>
+        Current.digerParcalar != null && Current.digerParcalar.Any(other => highlighter.IsSameOrBelow(id, other));
 
     /// <summary>Silindir numaralı parçanın türü (buji_3 → buji); numarasızsa null.</summary>
     private static string Kind(string id)
@@ -448,7 +460,8 @@ public partial class ArizayiBul : MonoBehaviour
         n += Warm(textStyle, codes.Select(k => k.kod + k.aciklama).Concat(parts.Select(p => p.Ad + p.Sistem)).Concat(new[]
         {
             digits, Instruction, Near, OtherCylinder, Nothing, RotateOrExplode, Rotate, "Soru / · Puan Hak: İpucu: sistemi.",
-            "Bu (). Tekrar dene: hakkın kaldı. Bunu zaten denedin: hakkın var.", "Tekrar bak: Bütün parçaları buldun! soru daha",
+            "Bu (). Tekrar dene: hakkın kaldı. Bunu zaten denedin: hakkın var.",
+            "Bu da olası bir neden: . Bu soruda aranan başka bir parça, aramaya devam et.", "Tekrar bak: Bütün parçaları buldun! soru daha",
         }));
         missedStyle.CalcHeight(new GUIContent(Arrow), 4096f);
         n += Warm(noteStyle, new[] { Gestures, Unverified, ParcaSecici.Note });

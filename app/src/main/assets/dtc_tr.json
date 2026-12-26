@@ -16,6 +16,7 @@
     "parcaId": "eksantrik_ayar_valfi",
     "aciklama": "Motor kontrol ünitesinin istediği eksantrik zamanlaması ile ölçülen zamanlama uyuşmuyor; eksantrik beklenenden ileride. Çoğu araçta bu sistem motor yağı basıncıyla çalıştığı için yağın seviyesi ve durumu önemlidir. Rölantide düzensizlik ve güç kaybı görülebilir.",
     "olasiNedenler": ["Düşük motor yağı seviyesi veya eskimiş/yanlış yağ", "Arızalı ya da tıkanmış eksantrik ayar (VVT) solenoid valfi", "Eksantrik ayar dişlisi arızası", "Triger zinciri/kayışı sorunu"],
+    "digerParcalar": ["triger_kayisi"],
     "aciliyet": "orta",
     "dogrulandi": false
   },
@@ -26,6 +27,7 @@
     "parcaId": "triger_kayisi",
     "aciklama": "Krank mili ve eksantrik mili sensörlerinden gelen sinyaller birbiriyle uyuşmuyor; motorun supap zamanlaması beklenenden farklı. Sık görülen sebeplerden biri uzamış ya da diş atlamış triger zinciri/kayışıdır. Bazı motorlarda zamanlama çok kayarsa supaplar zarar görebilir; aracı uzun süre kullanmadan kontrol ettirin.",
     "olasiNedenler": ["Uzamış veya diş atlamış triger zinciri/kayışı", "Eksantrik ayar (VVT) sistemi arızası", "Krank veya eksantrik mili konum sensörü arızası", "Düşük motor yağı seviyesi veya basıncı"],
+    "digerParcalar": ["eksantrik_ayar_valfi", "krank_konum_sensoru", "eksantrik_konum_sensoru"],
     "aciliyet": "yuksek",
     "dogrulandi": false
   },
@@ -46,6 +48,7 @@
     "parcaId": "maf_sensoru",
     "aciklama": "Motora giren hava miktarını ölçen sensörün değerleri beklenen aralıkta değil. Motor yakıt miktarını bu ölçüme göre ayarladığı için performans ve yakıt tüketimi etkilenebilir.",
     "olasiNedenler": ["Kirli veya arızalı MAF sensörü", "Emme hattında hava kaçağı", "Tıkalı hava filtresi"],
+    "digerParcalar": ["hava_filtresi_kutusu"],
     "aciliyet": "orta",
     "dogrulandi": false
   },
@@ -136,6 +139,7 @@
     "parcaId": "termostat",
     "aciklama": "Motor, yakıt-hava karışımını oksijen sensörüne göre ayarlamaya başlayacağı sıcaklığa beklenen sürede ulaşamıyor. Bu süre boyunca motor daha fazla yakıt harcar. Termostatın açık kalması sık görülen bir sebeptir.",
     "olasiNedenler": ["Açık kalmış termostat", "Soğutma suyu sıcaklık sensörü arızası", "Düşük soğutma suyu seviyesi"],
+    "digerParcalar": ["sogutma_suyu_sicaklik_sensoru"],
     "aciliyet": "orta",
     "dogrulandi": false
   },
@@ -146,6 +150,7 @@
     "parcaId": "termostat",
     "aciklama": "Motor, normal çalışma sıcaklığına beklenen sürede ulaşamıyor. Termostat açık kalmış olabilir. Motor soğuk çalıştığında yakıt tüketimi ve aşınma artar.",
     "olasiNedenler": ["Açık kalmış termostat", "Soğutma suyu sıcaklık sensörü arızası", "Düşük soğutma suyu seviyesi"],
+    "digerParcalar": ["sogutma_suyu_sicaklik_sensoru"],
     "aciliyet": "orta",
     "dogrulandi": false
   },
@@ -216,6 +221,7 @@
     "parcaId": "emme_manifoldu",
     "aciklama": "Motora giden karışımda yakıta göre fazla hava var. Motor bunu dengelemeye çalışıyor ama sınıra ulaşmış durumda.",
     "olasiNedenler": ["Vakum (hava) kaçağı", "Kirli MAF sensörü", "Düşük yakıt basıncı veya zayıf yakıt pompası", "Tıkalı enjektör"],
+    "digerParcalar": ["maf_sensoru", "yakit_pompasi", "yakit_enjektorleri"],
     "aciliyet": "orta",
     "dogrulandi": false
   },
@@ -226,6 +232,7 @@
     "parcaId": "yakit_enjektorleri",
     "aciklama": "Motora giden karışımda havaya göre fazla yakıt var. Motor bunu azaltmaya çalışıyor ama sınıra ulaşmış durumda. Uzun süre böyle kullanmak bujilere ve katalizöre zarar verebilir.",
     "olasiNedenler": ["Sızdıran veya açık kalan enjektör", "Yüksek yakıt basıncı", "Kirli veya arızalı MAF sensörü", "Tıkalı hava filtresi"],
+    "digerParcalar": ["maf_sensoru", "hava_filtresi_kutusu"],
     "aciliyet": "orta",
     "dogrulandi": false
   },
@@ -276,6 +283,7 @@
     "parcaId": "radyator",
     "aciklama": "Soğutma suyunun sıcaklığı güvenli sınırın üstüne çıktı; motor aşırı ısınıyor. Aşırı ısınmış motorla devam etmek silindir kapağı contasına ve motora ciddi zarar verebilir. Güvenli bir yerde durup motoru kapatın; motor sıcakken radyatör veya genleşme kabı kapağını açmayın.",
     "olasiNedenler": ["Düşük soğutma suyu seviyesi veya kaçak", "Kapalı kalmış termostat", "Çalışmayan radyatör fanı", "Tıkalı radyatör", "Devirdaim pompası arızası"],
+    "digerParcalar": ["termostat", "fan"],
     "aciliyet": "yuksek",
     "dogrulandi": false
   },
@@ -296,6 +304,7 @@
     "parcaId": "atesleme_bobini",
     "aciklama": "Bir veya birden fazla silindirde yakıt düzgün yanmıyor. Uzun süre böyle kullanmak katalizöre zarar verebilir. Motor arıza lambası yanıp sönüyorsa aracı zorlamayın.",
     "olasiNedenler": ["Yıpranmış bujiler", "Arızalı ateşleme bobini", "Yakıt sistemi sorunu", "Vakum kaçağı"],
+    "digerParcalar": ["buji_1", "buji_2", "buji_3", "buji_4"],
     "aciliyet": "yuksek",
     "dogrulandi": false
   },
@@ -306,6 +315,7 @@
     "parcaId": "buji_1",
     "aciklama": "1. silindirde yakıt düzgün yanmıyor. Sorun çoğunlukla bu silindirin bujisi, bobini veya enjektöründedir.",
     "olasiNedenler": ["1. silindirin bujisi", "1. silindirin ateşleme bobini", "1. silindirin enjektörü", "Düşük kompresyon"],
+    "digerParcalar": ["atesleme_bobini", "enjektor_1"],
     "aciliyet": "yuksek",
     "dogrulandi": false
   },
@@ -316,6 +326,7 @@
     "parcaId": "buji_2",
     "aciklama": "2. silindirde yakıt düzgün yanmıyor. Sorun çoğunlukla bu silindirin bujisi, bobini veya enjektöründedir.",
     "olasiNedenler": ["2. silindirin bujisi", "2. silindirin ateşleme bobini", "2. silindirin enjektörü", "Düşük kompresyon"],
+    "digerParcalar": ["atesleme_bobini", "enjektor_2"],
     "aciliyet": "yuksek",
     "dogrulandi": false
   },
@@ -326,6 +337,7 @@
     "parcaId": "buji_3",
     "aciklama": "3. silindirde yakıt düzgün yanmıyor. Sorun çoğunlukla bu silindirin bujisi, bobini veya enjektöründedir.",
     "olasiNedenler": ["3. silindirin bujisi", "3. silindirin ateşleme bobini", "3. silindirin enjektörü", "Düşük kompresyon"],
+    "digerParcalar": ["atesleme_bobini", "enjektor_3"],
     "aciliyet": "yuksek",
     "dogrulandi": false
   },
@@ -336,6 +348,7 @@
     "parcaId": "buji_4",
     "aciklama": "4. silindirde yakıt düzgün yanmıyor. Sorun çoğunlukla bu silindirin bujisi, bobini veya enjektöründedir.",
     "olasiNedenler": ["4. silindirin bujisi", "4. silindirin ateşleme bobini", "4. silindirin enjektörü", "Düşük kompresyon"],
+    "digerParcalar": ["atesleme_bobini", "enjektor_4"],
     "aciliyet": "yuksek",
     "dogrulandi": false
   },
@@ -396,6 +409,7 @@
     "parcaId": "katalizor",
     "aciklama": "Katalizör egzoz gazlarını yeterince temizlemiyor. Motor kontrol ünitesi bunu katalizörden önceki ve sonraki oksijen sensörlerini karşılaştırarak anlar.",
     "olasiNedenler": ["Yıpranmış katalizör", "Arızalı arka oksijen sensörü", "Egzoz kaçağı"],
+    "digerParcalar": ["oksijen_sensoru_arka"],
     "aciliyet": "orta",
     "dogrulandi": false
   },
@@ -466,6 +480,7 @@
     "parcaId": "aku",
     "aciklama": "Aracın elektrik sistemindeki voltaj normalin altında. Akü zayıflamış olabilir ya da şarj sistemi aküyü yeterince doldurmuyor olabilir.",
     "olasiNedenler": ["Zayıf akü", "Alternatör (şarj dinamosu) arızası", "Gevşek veya oksitlenmiş akü kutup başı"],
+    "digerParcalar": ["alternator"],
     "aciliyet": "orta",
     "dogrulandi": false
   },
@@ -486,6 +501,7 @@
     "parcaId": "alternator",
     "aciklama": "Motor kontrol ünitesinin alternatörün şarj çıkışını yönettiği devrede sorun var. Akü yeterince şarj olmayabilir; uzun sürüşlerde akü boşalıp araç durabilir. Şarj (akü) uyarı lambası da yanabilir.",
     "olasiNedenler": ["Alternatör veya voltaj regülatörü arızası", "Kablo veya soket sorunu", "Motor kontrol ünitesi sorunu"],
+    "digerParcalar": ["motor_kontrol_unitesi"],
     "aciliyet": "orta",
     "dogrulandi": false
   },
