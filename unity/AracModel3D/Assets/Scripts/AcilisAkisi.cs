@@ -53,6 +53,11 @@ public class AcilisAkisi : MonoBehaviour
     private void Apply(int request)
     {
         applied = request;
+        if (Istek.Ekstra("mod") == "ar") // ayrı sahne; ekran kapanınca bu sahneye kendisi döner (ArAkisi)
+        {
+            SceneManager.LoadScene(ArAkisi.SceneIndex);
+            return;
+        }
         highlighter.FrameAll(); // ısıtma sırasında kendiliğinden dönmüş olabilir
         if (Istek.Ekstra("mod") == "arizayi_bul") game.Begin();
         else

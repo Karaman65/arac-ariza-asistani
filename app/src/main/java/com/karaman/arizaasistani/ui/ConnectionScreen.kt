@@ -66,6 +66,8 @@ fun ConnectionScreen(
     onCodesRead: () -> Unit,
     /** null: bu sürümde 3D modül yok, oyun düğmesi görünmez. */
     onOpenGame: (() -> Unit)?,
+    /** null: telefon AR'yi desteklemiyor, AR düğmesi görünmez. */
+    onOpenAr: (() -> Unit)?,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -221,6 +223,15 @@ fun ConnectionScreen(
                         Text("Arızayı bul (eğitim modu)")
                     }
                     HintText("Araç gerekmez: kod verilir, parçayı 3D modelde bulursun.")
+                }
+            }
+            if (onOpenAr != null) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    OutlinedButton(onClick = onOpenAr, modifier = Modifier.fillMaxWidth()) {
+                        Text("Arabayı AR'de gör")
+                    }
+                    HintText("Araç gerekmez: arabayı masana koyarsın.")
+                    ArCoreNotice()
                 }
             }
 

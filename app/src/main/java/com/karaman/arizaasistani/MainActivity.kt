@@ -25,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.karaman.arizaasistani.data.DtcRepository
 import com.karaman.arizaasistani.ui.AppTheme
+import com.karaman.arizaasistani.ui.ArMessageDialog
 import com.karaman.arizaasistani.ui.CodesScreen
 import com.karaman.arizaasistani.ui.ConnectionPrefs
 import com.karaman.arizaasistani.ui.ConnectionScreen
@@ -33,6 +34,7 @@ import com.karaman.arizaasistani.ui.DetailScreen
 class MainActivity : ComponentActivity() {
 
     private lateinit var session: ObdSession
+    private val ar = ArLauncher(this, ::startAr)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,7 +52,9 @@ class MainActivity : ComponentActivity() {
                     loadPairedDevices = ::pairedDevices,
                     onOpen3D = if (unityAvailable) ::open3D else null,
                     onOpenGame = if (unityAvailable) ::openGame else null,
+                    onOpenAr = if (unityAvailable && ar.supported) { partId -> ar.start(partId) } else null,
                 )
+                ar.message?.let { ArMessageDialog(it, onDismiss = ar::dismissMessage, onOpenSettings = ar::openAppSettings) }
             }
         }
         if (savedInstanceState == null) openTest3D(intent)
@@ -68,6 +72,7 @@ class MainActivity : ComponentActivity() {
      * `--es gorunum patlatilmis` (patlatılmış görünüm), `--es test_dokun buji_1,aku` (sentetik dokunuş),
      * `--es test_konum buji_1` (dokunulacak ekran noktasını günlüğe yazar), `--es test_donme 0` (kamera dönmesin).
      * `--es mod arizayi_bul` ise "Arızayı bul" oyununu açar; oyunun test ekstraları ArizayiBulTest.cs'de.
+     * `--es mod ar` AR ekranını açar (izin ve kurulum dahil, düğmeyle aynı yol); test ekstraları ArTest.cs'de.
      * `--es test_hazirlik 0`: Unity önceden hazırlanmaz (hazırlıksız açılışı ölçmek için).
      * Yayın derlemesinde hiçbir şey yapmaz.
      */
@@ -77,6 +82,7 @@ class MainActivity : ComponentActivity() {
         val part = intent.getStringExtra("test3d")
         when {
             intent.getStringExtra(EXTRA_MODE) == MODE_GAME -> startGame(intent.extras)
+            intent.getStringExtra(EXTRA_MODE) == MODE_AR -> ar.start(part, intent.extras)
             !part.isNullOrEmpty() -> start3D(part, intent.extras)
         }
     }
@@ -84,7 +90,12 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         // İlk ekran çizilip ana iş parçacığı boşalınca; uygulamanın açılışını yavaşlatmasın.
-        if (unityAvailable) Looper.myQueue().addIdleHandler { prepareUnity(); false }
+        if (unityAvailable) Looper.myQueue().addIdleHandler { prepareUnity(); ar.checkSupport(); false }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ar.onResume()
     }
 
     override fun onDestroy() {
@@ -148,6 +159,12 @@ class MainActivity : ComponentActivity() {
         if (testExtras != null) putExtra(EXTRA_TEST_GATE, "1") // bu oyun en iyi skoru değiştirmez
     }
 
+    /** AR ekranını açar; izin ve kurulum tamam olunca [ArLauncher] çağırır. Parça sonraki adımda vurgulanacak. */
+    private fun startAr(partId: String?, testExtras: Bundle?) = startUnity(testExtras) {
+        putExtra(EXTRA_MODE, MODE_AR)
+        if (partId != null) putExtra(EXTRA_PART_ID, partId)
+    }
+
     /** [testExtras] yalnızca hata ayıklama test kapısından gelir; Unity'ye aynen geçirilir. */
     private fun startUnity(testExtras: Bundle?, configure: Intent.() -> Unit) {
         val intent = Intent().setClassName(this, UNITY_ACTIVITY)
@@ -175,6 +192,7 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_PRESSED_AT = "basma_ms"
         const val EXTRA_MODE = "mod"
         const val MODE_GAME = "arizayi_bul"
+        const val MODE_AR = "ar"
         const val EXTRA_TEST_GATE = "test_kapisi"
     }
 }
@@ -189,6 +207,8 @@ private fun AppNavigation(
     loadPairedDevices: () -> List<BluetoothDevice>,
     onOpen3D: ((String) -> Unit)?,
     onOpenGame: (() -> Unit)?,
+    /** null: telefon AR'yi desteklemiyor, AR düğmeleri görünmez. */
+    onOpenAr: ((partId: String?) -> Unit)?,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.CONNECTION) }
     var detailCode by rememberSaveable { mutableStateOf<String?>(null) }
@@ -213,6 +233,7 @@ private fun AppNavigation(
             loadPairedDevices = loadPairedDevices,
             onCodesRead = { screen = Screen.CODES },
             onOpenGame = onOpenGame,
+            onOpenAr = onOpenAr?.let { open -> { open(null) } },
         )
 
         Screen.CODES -> CodesScreen(
@@ -227,7 +248,7 @@ private fun AppNavigation(
 
         Screen.DETAIL -> {
             val code = detailCode ?: return
-            DetailScreen(code, session.info(code), detailPending, onOpen3D, onBack = ::back)
+            DetailScreen(code, session.info(code), detailPending, onOpen3D, onOpenAr, onBack = ::back)
         }
     }
 }

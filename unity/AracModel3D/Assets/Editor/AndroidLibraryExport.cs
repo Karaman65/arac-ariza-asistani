@@ -53,6 +53,10 @@ public static class AndroidLibraryExport
     public static void Export()
     {
         BuildModelScene();
+        ArSahnesi.ConfigureXr();
+        ArSahnesi.Build();
+        var scenes = new[] { ScenePath, ArSahnesi.ScenePath }; // sıra: ArAkisi.SceneIndex
+        EditorBuildSettings.scenes = scenes.Select(s => new EditorBuildSettingsScene(AssetDatabase.GUIDFromAssetPath(s), true)).ToArray();
         ConfigurePlayer();
 
         EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
@@ -61,7 +65,7 @@ public static class AndroidLibraryExport
         var outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", ExportDir));
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
         {
-            scenes = new[] { ScenePath },
+            scenes = scenes,
             locationPathName = outDir,
             target = BuildTarget.Android,
             options = BuildOptions.None,
@@ -88,6 +92,7 @@ public static class AndroidLibraryExport
     ///  - appCategory="game" kaldırılır: ana uygulamaya oyun kategorisi geçmesin.
     ///  - unity.* ayarları unityLibrary/gradle.properties'e kopyalanır; makineye özel yollar
     ///    (NDK, SDK) kök projeye ve git'e girmesin.
+    ///  - xrmanifest.androidlib çıkarılır: yalnızca burada kullanılmayan UnityPlayerActivity'yi manifest'e ekliyor.
     /// </summary>
     private static void PatchForEmbedding(string outDir)
     {
@@ -115,6 +120,9 @@ public static class AndroidLibraryExport
         service.SetAttribute("exported", ns, "false");
         doc.Save(manifestPath);
 
+        var gradlePath = Path.Combine(lib, "build.gradle");
+        File.WriteAllLines(gradlePath, File.ReadAllLines(gradlePath).Where(l => !l.Contains("xrmanifest.androidlib")));
+
         var props = File.ReadAllLines(Path.Combine(outDir, "gradle.properties"))
             .Where(l => l.StartsWith("unity") || l.StartsWith("unityStreamingAssets"));
         File.WriteAllLines(Path.Combine(lib, "gradle.properties"),
@@ -130,11 +138,19 @@ public static class AndroidLibraryExport
         PlayerSettings.productName = "AracModel3D";
         PlayerSettings.SetApplicationIdentifier(android, "com.karaman.arizaasistani.model3d");
         PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
+        // AR Foundation, kullanılmayan Input System ve UI Toolkit'i de getiriyor (kod kitaplığı 12 MB yerine 45 MB, beklerken
+        // +21 MB bellek); kullanılmayan kod ayıklanır.
+        PlayerSettings.SetManagedStrippingLevel(android, ManagedStrippingLevel.Medium);
+        PlayerSettings.SetIl2CppCodeGeneration(android, Il2CppCodeGeneration.OptimizeSize);
         // ARM64: gerçek telefonlar (ARCore da ister). X86_64: Android Studio sanal telefonu.
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
         // Klasik Activity: GameActivity'nin ek bağımlılıkları olmadan gömülür.
         PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
+        // ARCore kamera görüntüsünü OpenGL dokusu olarak veriyor; OpenGLES3 onu doğrudan çizer. Redmi'de 3D ekranı da
+        // OpenGLES3'te Vulkan'dakiyle aynı görünüyor ve aynı hızda (60 FPS). Vulkan ile AR denenmedi.
+        PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+        PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
         // Dokunarak seçimdeki MeshCollider verisi derlemede hazırlansın (açılışta hesaplanmasın).
         PlayerSettings.bakeCollisionMeshes = true;
@@ -244,7 +260,6 @@ public static class AndroidLibraryExport
         CheckPartIds(model);
 
         EditorSceneManager.SaveScene(scene, ScenePath);
-        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         Debug.Log("[AracModel3D] Model sahnesi kuruldu: " + ScenePath);
     }
 

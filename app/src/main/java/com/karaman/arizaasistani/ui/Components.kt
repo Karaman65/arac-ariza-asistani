@@ -2,19 +2,28 @@ package com.karaman.arizaasistani.ui
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.karaman.arizaasistani.ArMessage
 import com.karaman.arizaasistani.data.Urgency
 
 /** Ekran başlığı. onBack verilirse solda geri düğmesi çıkar. */
@@ -64,6 +73,39 @@ fun HintText(text: String, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,
+    )
+}
+
+/** İzin ya da kurulum yüzünden AR açılamadı: kısa açıklama. İzin kalıcı kapalıysa telefonun ayarlarına yönlendirir. */
+@Composable
+fun ArMessageDialog(message: ArMessage, onDismiss: () -> Unit, onOpenSettings: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(message.title) },
+        text = { Text(message.text) },
+        confirmButton = {
+            if (message == ArMessage.CAMERA_BLOCKED) TextButton(onClick = onOpenSettings) { Text("Ayarları aç") }
+            else TextButton(onClick = onDismiss) { Text("Tamam") }
+        },
+        dismissButton = {
+            if (message == ArMessage.CAMERA_BLOCKED) TextButton(onClick = onDismiss) { Text("Vazgeç") }
+        },
+    )
+}
+
+/** Google'ın ARCore kullanan uygulamalardan istediği bildirim (developers.google.com/ar/develop/privacy-requirements). */
+@Composable
+fun ArCoreNotice() {
+    Text(
+        buildAnnotatedString {
+            append("AR, Google'ın sağladığı Google Play Services for AR (ARCore) ile çalışır; ")
+            withLink(LinkAnnotation.Url("https://policies.google.com/privacy")) {
+                withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) { append("Google Gizlilik Politikası") }
+            }
+            append(" geçerlidir.")
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

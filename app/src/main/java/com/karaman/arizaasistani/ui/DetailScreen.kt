@@ -30,6 +30,8 @@ fun DetailScreen(
     pending: Boolean,
     /** null: bu sürümde 3D modül yok, düğme pasif kalır. */
     onOpen3D: ((partId: String) -> Unit)?,
+    /** null: telefon AR'yi desteklemiyor, AR düğmesi görünmez. */
+    onOpenAr: ((partId: String) -> Unit)?,
     onBack: () -> Unit,
 ) {
     Scaffold(topBar = { AppTopBar("Kod ayrıntısı", onBack) }) { padding ->
@@ -49,7 +51,7 @@ fun DetailScreen(
             if (info == null) {
                 UnknownCode(code)
             } else {
-                KnownCode(info, onOpen3D)
+                KnownCode(info, onOpen3D, onOpenAr)
             }
             Disclaimer()
         }
@@ -57,7 +59,7 @@ fun DetailScreen(
 }
 
 @Composable
-private fun KnownCode(info: DtcInfo, onOpen3D: ((String) -> Unit)?) {
+private fun KnownCode(info: DtcInfo, onOpen3D: ((String) -> Unit)?, onOpenAr: ((String) -> Unit)?) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(info.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         HintText("Sistem: ${info.system}")
@@ -101,6 +103,11 @@ private fun KnownCode(info: DtcInfo, onOpen3D: ((String) -> Unit)?) {
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(if (onOpen3D != null) "3D modelde göster" else "3D modelde göster (bu sürümde yok)")
+            }
+            if (onOpenAr != null) {
+                OutlinedButton(onClick = { onOpenAr(info.partId) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("AR'de göster")
+                }
             }
         }
     }

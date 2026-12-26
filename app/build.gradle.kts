@@ -50,8 +50,12 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.kotlinx.coroutines.android)
 
+    implementation(libs.arcore) // AR desteği denetimi ve "Google Play Services for AR" kurulumu
+
     // 3D model (Unity as a Library). Yalnızca unity/export varsa eklenir; bkz. settings.gradle.kts
-    if (rootProject.findProject(":unityLibrary") != null) implementation(project(":unityLibrary"))
+    if (rootProject.findProject(":unityLibrary") != null) implementation(project(":unityLibrary")) {
+        exclude(module = "arcore_client") // libs.arcore'un aynısı, Unity'nin paketinden; iki kopya derlenmez
+    }
 
     testImplementation(libs.junit)
     testImplementation(libs.org.json) // birim testinde gerçek org.json (Android stub yerine)

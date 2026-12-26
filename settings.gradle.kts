@@ -19,6 +19,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Unity'nin AR eklentileri (.aar): dışa aktarılan modülün libs klasöründe, yalnızca adlarıyla geçiyorlar.
+        flatDir { dirs("unity/export/unityLibrary/libs") }
     }
 }
 

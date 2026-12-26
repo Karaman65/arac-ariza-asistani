@@ -45,3 +45,9 @@ unity/export/
 # Unity sahnesi kurulurken asıl dosyalardan kopyalanan parça verisi (3d/parcalar.json, dtc_tr.json)
 unity/AracModel3D/Assets/Uretilen/
 unity/AracModel3D/Assets/Uretilen.meta
+
+# AR Foundation'ın editör benzetimi: kişiye özel tercihler ve derlemede oluşan geçici kopya
+unity/AracModel3D/Assets/XR/Temp/
+unity/AracModel3D/Assets/XR/Temp.meta
+unity/AracModel3D/Assets/XR/UserSimulationSettings/
+unity/AracModel3D/Assets/XR/UserSimulationSettings.meta
